@@ -1605,8 +1605,7 @@ let suiteFiltroDashboard = null;
                 mostrarToast("Copiado!", "Link da vitrine copiado para a área de transferência!");
             });
         }
-
-        async function verificarReservasPendentesDashboard() {
+async function verificarReservasPendentesDashboard() {
             const { data: pendentes } = await supabaseClient.from('reservas').select('*').eq('pousada_id', usuarioIdAtual).eq('status', 'Pendente');
             const cardContainer = document.getElementById('card-atencao-pendentes');
             const listaResumo = document.getElementById('lista-resumo-pendentes');
@@ -1621,12 +1620,28 @@ let suiteFiltroDashboard = null;
             
             listaResumo.innerHTML = '';
             pendentes.forEach(p => {
+                const suiteObj = suitesGlobaisCache.find(s => s.id === p.suite_id);
+                const nomeSuite = suiteObj ? suiteObj.nome : 'Acomodação';
+
                 listaResumo.innerHTML += `
-                    <div class="bg-white border border-amber-200/90 px-3 py-1.5 rounded-xl shadow-2xs text-xs flex items-center gap-2 text-slate-800 font-medium">
-                        <i class="fa-solid fa-user-clock text-amber-600 text-xs"></i>
-                        <div>
-                            <strong class="text-slate-900">${p.hospede_nome || 'Hóspede'}</strong>
-                            <div class="text-slate-400 text-[10px]">Solicitado: ${formatarDataHora(p.criado_em)}</div>
+                    <div onclick="filtrarDashboardPorSuite('${p.suite_id}')" title="Clique para abrir e gerenciar esta reserva" class="bg-white hover:bg-amber-100/70 border-2 border-amber-300 hover:border-amber-500 px-3.5 py-2 rounded-xl shadow-xs text-xs flex items-center justify-between gap-3 text-slate-800 font-medium transition cursor-pointer group">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs font-bold shadow-2xs group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <strong class="text-slate-900 font-extrabold text-xs">${p.hospede_nome || 'Hóspede'}</strong>
+                                    <span class="text-[10px] bg-amber-200 text-amber-950 px-2 py-0.5 rounded-md font-black uppercase tracking-wide border border-amber-300">
+                                        ${nomeSuite}
+                                    </span>
+                                </div>
+                                <div class="text-slate-500 text-[10px] mt-0.5">🕒 Solicitado: ${formatarDataHora(p.criado_em)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 text-[11px] font-bold text-amber-800 group-hover:text-amber-950 shrink-0">
+                            <span>Abrir</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
                         </div>
                     </div>
                 `;
@@ -1811,8 +1826,12 @@ let suiteFiltroDashboard = null;
                 const diasAteProxima = proximaReserva ? calcularDiasRestantes(proximaReserva.checkin) : 999;
                 const temReservaIminente = !ocupadaHoje && !emLimpeza && proximaReserva && (diasAteProxima <= diariaMinimaPousadaCache);
 
+  const pendentesDaSuite = reservasDaSuite.filter(r => r.status === 'Pendente');
+
                 let estado = 'Livre';
-                if (ocupadaHoje && !emLimpeza) {
+                if (pendentesDaSuite.length > 0) {
+                    estado = 'Pendente';
+                } else if (ocupadaHoje && !emLimpeza) {
                     estado = 'Ocupada';
                 } else if (emLimpeza) {
                     estado = statusSuite;
@@ -1826,16 +1845,24 @@ let suiteFiltroDashboard = null;
                 let textoValorClasses = '';
                 let iconeClasses = '';
 
-                // CORES VIVAS DE ALTO CONTRASTE (RACK PROFISSIONAL)
-                if (estado === 'Ocupada') {
-                    // OCUPADA: Fundo Chumbo/Escuro com alto contraste imediato
+                if (estado === 'Pendente') {
+                    // PENDENTE: Âmbar com destaque de atenção
                     cardClasses = isAtiva
-                        ? 'bg-slate-900 border-2 border-red-500 ring-4 ring-red-400/40 shadow-lg scale-[1.03]'
-                        : 'bg-slate-800 hover:bg-slate-900 border-2 border-slate-700 shadow-sm';
-                    iconeClasses = 'bg-slate-700 text-red-400';
-                    badgeStatusHtml = `<span class="text-[10px] bg-red-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs uppercase tracking-wider">Ocupada</span>`;
-                    textoTituloClasses = 'text-white';
-                    textoValorClasses = 'text-slate-300 font-medium';
+                        ? 'bg-amber-100 border-2 border-amber-600 ring-4 ring-amber-400/40 shadow-lg scale-[1.03]'
+                        : 'bg-amber-50 hover:bg-amber-100 border-2 border-amber-400 shadow-sm';
+                    iconeClasses = 'bg-amber-500 text-white';
+                    badgeStatusHtml = `<span class="text-[10px] bg-amber-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs uppercase tracking-wider animate-pulse">Pendente</span>`;
+                    textoTituloClasses = 'text-amber-950';
+                    textoValorClasses = 'text-amber-800 font-semibold';
+                } else if (estado === 'Ocupada') {
+                    // OCUPADA: Cinza Claro Sólido (Leve e Profissional)
+                    cardClasses = isAtiva
+                        ? 'bg-slate-200 border-2 border-slate-600 ring-4 ring-slate-400/40 shadow-lg scale-[1.03]'
+                        : 'bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 shadow-sm';
+                    iconeClasses = 'bg-slate-300 text-slate-700';
+                    badgeStatusHtml = `<span class="text-[10px] bg-slate-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs uppercase tracking-wider">Ocupada</span>`;
+                    textoTituloClasses = 'text-slate-900 font-extrabold';
+                    textoValorClasses = 'text-slate-600 font-medium';
                 } else if (estado === 'Em Limpeza') {
                     // EM LIMPEZA: Âmbar/Laranja vibrante
                     cardClasses = isAtiva
