@@ -50,49 +50,51 @@
                 </button>
             </div>
         </div>
+<!-- LINHA 2: ABAS DE NAVEGAÇÃO HORIZONTAIS CENTRALIZADAS E DESTACADAS -->
+        <div class="px-4 sm:px-6 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-col lg:flex-row items-center justify-between gap-3 overflow-x-auto">
+            <div class="w-full lg:w-auto flex justify-center flex-1">
+                <nav id="menu-lateral-links" class="flex items-center justify-center gap-2 flex-wrap sm:flex-nowrap">
+                    <a href="dashboard.html" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white font-extrabold text-xs sm:text-sm shadow-sm transition border border-blue-600">
+                        <i class="fa-solid fa-gauge-high text-xs"></i> <span>Painel</span>
+                    </a>
 
-        <!-- LINHA 2: ABAS DE NAVEGAÇÃO HORIZONTAIS (PILLS MODERNAS) -->
-        <div class="px-4 sm:px-6 py-2 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 overflow-x-auto">
-            <nav id="menu-lateral-links" class="flex items-center gap-1.5 flex-nowrap shrink-0">
-                <a href="dashboard.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-xs transition">
-                    <i class="fa-solid fa-gauge-high text-xs"></i> <span>Painel</span>
-                </a>
+                    <a id="link-menu-relatorios" href="relatorios.html" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-blue-600 border border-slate-200 shadow-2xs font-extrabold text-xs sm:text-sm transition hover:border-blue-400">
+                        <i class="fa-solid fa-chart-pie text-slate-400"></i> <span>Gestão Completa</span>
+                    </a>
 
-                <a id="link-menu-relatorios" href="relatorios.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
-                    <i class="fa-solid fa-chart-pie text-slate-400"></i> <span>Gestão Completa</span>
-                </a>
+                    <a id="link-menu-hospedes" href="hospedes.html" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-blue-600 border border-slate-200 shadow-2xs font-extrabold text-xs sm:text-sm transition hover:border-blue-400">
+                        <i class="fa-solid fa-users text-slate-400"></i> <span>Hóspedes</span>
+                    </a>
+            
+                    <a id="link-menu-limpeza" href="limpeza.html" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 font-extrabold text-xs sm:text-sm shadow-2xs transition">
+                        <i class="fa-solid fa-broom text-pink-500"></i> <span>Governança</span>
+                    </a>
 
-                <a id="link-menu-hospedes" href="hospedes.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
-                    <i class="fa-solid fa-users text-slate-400"></i> <span>Hóspedes</span>
-                </a>
-        
-                <a id="link-menu-limpeza" href="limpeza.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-pink-700 hover:text-pink-800 border border-pink-200/80 bg-pink-50 font-bold text-xs transition">
-                    <i class="fa-solid fa-broom text-pink-500"></i> <span>Governança</span>
-                </a>
+                    <a id="link-menu-config" href="configurar-pousada.html" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-blue-600 border border-slate-200 shadow-2xs font-extrabold text-xs sm:text-sm transition hover:border-blue-400">
+                        <i class="fa-solid fa-sliders text-slate-400"></i> <span>Configurações</span>
+                    </a>
 
-                <a id="link-menu-config" href="configurar-pousada.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
-                    <i class="fa-solid fa-sliders text-slate-400"></i> <span>Configurações</span>
-                </a>
+                    <a id="link-menu-tarifas" href="tarifas.html" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-blue-600 border border-slate-200 shadow-2xs font-extrabold text-xs sm:text-sm transition hover:border-blue-400">
+                        <i class="fa-solid fa-tags text-slate-400"></i> <span>Tarifas</span>
+                    </a>
 
-                <a id="link-menu-tarifas" href="tarifas.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
-                    <i class="fa-solid fa-tags text-slate-400"></i> <span>Tarifas</span>
-                </a>
-
-                <a id="link-menu-equipe" href="equipe.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
-                    <i class="fa-solid fa-user-shield text-slate-400"></i> <span>Equipe</span>
-                </a>
-            </nav>
+                    <a id="link-menu-equipe" href="equipe.html" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-blue-600 border border-slate-200 shadow-2xs font-extrabold text-xs sm:text-sm transition hover:border-blue-400">
+                        <i class="fa-solid fa-user-shield text-slate-400"></i> <span>Equipe</span>
+                    </a>
+                </nav>
+            </div>
 
             <!-- ATALHOS RÁPIDOS DA VITRINE -->
-            <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-                <button type="button" onclick="copiarLinkVitrine()" title="Copiar link da vitrine para hóspedes" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition shadow-2xs cursor-pointer">
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="copiarLinkVitrine()" title="Copiar link da vitrine para hóspedes" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition shadow-2xs cursor-pointer">
                     <i class="fa-solid fa-link text-blue-600"></i> <span class="hidden md:inline">Copiar Link</span>
                 </button>
-                <a id="link-ver-vitrine" href="#" target="_blank" title="Abrir vitrine externa" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition shadow-2xs">
+                <a id="link-ver-vitrine" href="#" target="_blank" title="Abrir vitrine externa" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition shadow-2xs">
                     <i class="fa-solid fa-arrow-up-right-from-square text-emerald-600"></i> <span class="hidden md:inline">Ver Vitrine</span>
                 </a>
             </div>
         </div>
+     
     </header>
 
     <!-- CONTEÚDO PRINCIPAL (LARGURA TOTAL / WIDESCREEN) -->
@@ -139,37 +141,41 @@
                 </div>
                 <p id="texto-suites-pausadas" class="text-xs text-slate-400 pl-7"></p>
             </div>
-
-            <!-- RADAR DE PRÓXIMAS CHEGADAS -->
-            <div id="radar-chegadas-container" class="hidden mb-6 bg-gradient-to-r from-blue-50/90 to-indigo-50/80 border border-blue-200/80 p-4 sm:p-5 rounded-2xl shadow-2xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-base shrink-0 shadow-sm">
-                        <i class="fa-solid fa-plane-arrival"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wide" id="radar-titulo">Radar de Próxima Chegada</h3>
-                        <p class="text-xs text-slate-600 font-medium mt-0.5" id="radar-subtitulo">Calculando próxima estada...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CARD DE ATENÇÃO NO TOPO (PENDENTES) -->
-            <div id="card-atencao-pendentes" class="hidden mb-6 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300/80 p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 alerta-piscando">
-                <div>
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-xs">
-                            <i class="fa-solid fa-bell"></i>
+<!-- CONTAINER FLEXÍVEL DE ALERTAS (LADO A LADO) -->
+            <div class="flex flex-col lg:flex-row gap-4 mb-5 items-stretch">
+                <!-- RADAR DE PRÓXIMAS CHEGADAS (CARD COMPACTO) -->
+                <div id="radar-chegadas-container" class="hidden flex-1 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/90 p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm shrink-0 shadow-xs">
+                            <i class="fa-solid fa-plane-arrival"></i>
                         </div>
-                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
-                            Você tem <span id="contador-pendentes" class="text-amber-700 underline font-black">0</span> solicitação(ões) de reserva pendente(s)!
-                        </h2>
+                        <div class="min-w-0">
+                            <h3 class="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wide truncate" id="radar-titulo">Radar de Próxima Chegada</h3>
+                            <p class="text-xs text-slate-600 font-medium mt-0.5 truncate" id="radar-subtitulo">Calculando próxima estada...</p>
+                        </div>
                     </div>
-                    <p class="text-xs text-slate-600 mt-1 pl-11">Hóspedes aguardando retorno ou confirmação. Veja as solicitações abaixo:</p>
-                    <div id="lista-resumo-pendentes" class="mt-3 flex flex-wrap gap-2 pl-11"></div>
+                    <span class="text-[10px] font-bold text-blue-700 bg-white/90 border border-blue-200 px-2.5 py-1 rounded-lg shrink-0 shadow-2xs">
+                        Check-in Iminente
+                    </span>
                 </div>
-                <a href="relatorios.html" class="w-full sm:w-auto text-center bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl transition shadow-xs whitespace-nowrap text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>Gerenciar Todas</span> &rarr;
-                </a>
+
+                <!-- CARD DE ATENÇÃO NO TOPO: PENDENTES (CARD COMPACTO) -->
+                <div id="card-atencao-pendentes" class="hidden flex-1 bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 alerta-piscando">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                            <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                                <span id="contador-pendentes" class="text-amber-700 font-black underline">0</span> solicitação(ões) pendente(s)
+                            </h2>
+                        </div>
+                        <div id="lista-resumo-pendentes" class="mt-2.5 flex flex-wrap gap-2"></div>
+                    </div>
+                    <a href="relatorios.html" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3.5 py-2 rounded-xl transition shadow-xs text-xs flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer">
+                        <span>Gerenciar</span> &rarr;
+                    </a>
+                </div>
             </div>
 
             <!-- HUB DE NAVEGAÇÃO E FILTRO CONSOLIDADO POR SUÍTE -->
