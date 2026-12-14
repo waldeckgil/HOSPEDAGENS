@@ -18,87 +18,85 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col md:flex-row font-sans text-slate-800 antialiased">
+<body class="bg-slate-100/90 min-h-screen flex flex-col font-sans text-slate-800 antialiased">
 
-    <!-- MENU LATERAL -->
-    <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col shadow-2xl flex-shrink-0 z-20 border-r border-slate-800">
-        <div class="p-4 sm:p-5 flex flex-col h-full">
-            <div class="flex justify-between items-center md:block mb-5 pb-3 border-b border-slate-800/80">
-                <div class="flex items-center justify-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-sm font-black shadow-md">
-                        <i class="fa-solid fa-hotel"></i>
-                    </div>
-                    <h1 id="titulo-menu-pousada" class="text-lg sm:text-xl font-extrabold text-white tracking-wide truncate">Painel 360</h1>
+    <!-- CABEÇALHO UNIFICADO COM NAVEGAÇÃO POR ABAS NO TOPO -->
+    <header class="bg-white shadow-xs border-b border-slate-200 sticky top-0 z-30">
+        <!-- LINHA 1: NOME DA POUSADA (ÚNICO) + USUÁRIO LOGADO + LOGOUT -->
+        <div class="px-4 sm:px-6 py-3 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-black shadow-xs">
+                    <i class="fa-solid fa-hotel"></i>
+                </div>
+                <div>
+                    <!-- Nome único da Pousada (sem redundâncias) -->
+                    <h1 id="titulo-pousada" class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none">Pousada</h1>
+                    <!-- Mantém id oculto para preservar 100% dos scripts existentes -->
+                    <span id="titulo-menu-pousada" class="hidden"></span>
+                    <span class="text-[11px] font-semibold text-slate-400">Painel Operacional de Acomodações</span>
                 </div>
             </div>
 
-            <nav id="menu-lateral-links" class="space-y-1.5 flex flex-wrap md:flex-col gap-1 md:gap-0 flex-1">
-                <a href="dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-blue-600 text-white font-semibold shadow-sm text-xs sm:text-sm transition">
-                    <i class="fa-solid fa-gauge-high w-4 text-center"></i> <span>Painel Principal</span>
+            <!-- TOPO DIREITO: APENAS QUEM ESTÁ LOGADO E O BOTÃO DE SAIR -->
+            <div class="flex items-center gap-2.5 sm:gap-3 ml-auto sm:ml-0">
+                <span id="badge-usuario-logado" class="text-xs font-bold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 flex items-center gap-2 shadow-2xs">
+                    <i class="fa-solid fa-circle-user text-blue-600 text-sm"></i>
+                    <strong id="texto-nome-usuario" class="font-extrabold text-slate-900">Carregando...</strong>
+                </span>
+
+                <button type="button" onclick="fazerLogout()" title="Encerrar Sessão" class="bg-slate-50 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 px-3 py-1.5 rounded-xl font-bold text-xs transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Sair</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- LINHA 2: ABAS DE NAVEGAÇÃO HORIZONTAIS (PILLS MODERNAS) -->
+        <div class="px-4 sm:px-6 py-2 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 overflow-x-auto">
+            <nav id="menu-lateral-links" class="flex items-center gap-1.5 flex-nowrap shrink-0">
+                <a href="dashboard.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-xs transition">
+                    <i class="fa-solid fa-gauge-high text-xs"></i> <span>Painel</span>
                 </a>
 
-                <a id="link-menu-relatorios" href="relatorios.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800/80 hover:text-white transition font-medium text-xs sm:text-sm text-slate-300">
-                    <i class="fa-solid fa-chart-pie w-4 text-center text-slate-400"></i> <span>Gestão Completa</span>
+                <a id="link-menu-relatorios" href="relatorios.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
+                    <i class="fa-solid fa-chart-pie text-slate-400"></i> <span>Gestão Completa</span>
                 </a>
 
-                <a id="link-menu-hospedes" href="hospedes.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800/80 hover:text-white transition font-medium text-xs sm:text-sm text-slate-300">
-                    <i class="fa-solid fa-users w-4 text-center text-slate-400"></i> <span>Hóspedes</span>
+                <a id="link-menu-hospedes" href="hospedes.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
+                    <i class="fa-solid fa-users text-slate-400"></i> <span>Hóspedes</span>
                 </a>
         
-                <!-- LINK DE LIMPEZA (GOVERNANÇA & LIMPEZA) -->
-                <a id="link-menu-limpeza" href="limpeza.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800/80 hover:text-pink-300 transition font-medium text-xs sm:text-sm text-pink-300/90 border border-pink-500/20 bg-pink-950/20">
-                    <i class="fa-solid fa-broom w-4 text-center text-pink-400"></i> <span>Governança & Limpeza</span>
+                <a id="link-menu-limpeza" href="limpeza.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-pink-700 hover:text-pink-800 border border-pink-200/80 bg-pink-50 font-bold text-xs transition">
+                    <i class="fa-solid fa-broom text-pink-500"></i> <span>Governança</span>
                 </a>
 
-                <a id="link-menu-config" href="configurar-pousada.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800/80 hover:text-white transition font-medium text-xs sm:text-sm text-slate-300">
-                    <i class="fa-solid fa-sliders w-4 text-center text-slate-400"></i> <span>Configurar Suítes</span>
+                <a id="link-menu-config" href="configurar-pousada.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
+                    <i class="fa-solid fa-sliders text-slate-400"></i> <span>Configurações</span>
                 </a>
 
-                <a id="link-menu-tarifas" href="tarifas.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800/80 hover:text-white transition font-medium text-xs sm:text-sm text-slate-300">
-                    <i class="fa-solid fa-tags w-4 text-center text-slate-400"></i> <span>Regras e Tarifas</span>
+                <a id="link-menu-tarifas" href="tarifas.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
+                    <i class="fa-solid fa-tags text-slate-400"></i> <span>Tarifas</span>
                 </a>
 
-                <a id="link-menu-equipe" href="equipe.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800/80 hover:text-white transition font-medium text-xs sm:text-sm text-slate-300">
-                    <i class="fa-solid fa-user-shield w-4 text-center text-slate-400"></i> <span>Minha Equipe</span>
+                <a id="link-menu-equipe" href="equipe.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl hover:bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 font-bold text-xs transition">
+                    <i class="fa-solid fa-user-shield text-slate-400"></i> <span>Equipe</span>
                 </a>
-                
-                <div class="w-full pt-3 mt-3 border-t border-slate-800/90 flex flex-col gap-2">
-                    <button type="button" onclick="copiarLinkVitrine()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800/80 hover:text-white transition font-medium text-slate-400 text-left text-xs sm:text-sm cursor-pointer">
-                        <i class="fa-solid fa-link w-4 text-center"></i> <span>Copiar Link Vitrine</span>
-                    </button>
-                    <a id="link-ver-vitrine" href="#" target="_blank" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800/80 hover:text-white transition font-medium text-slate-400 text-xs sm:text-sm">
-                        <i class="fa-solid fa-arrow-up-right-from-square w-4 text-center"></i> <span>Abrir Vitrine Externa</span>
-                    </a>
-                    <button type="button" onclick="fazerLogout()" class="w-full bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white font-semibold py-2.5 px-3 rounded-xl transition shadow-xs text-xs sm:text-sm flex items-center justify-center gap-2 mt-2 cursor-pointer border border-slate-700/60 hover:border-red-600">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Encerrar Sessão
-                    </button>
-                </div>
             </nav>
-        </div>
-    </aside>
 
-    <!-- CONTEÚDO PRINCIPAL -->
-    <div class="flex-1 flex flex-col min-w-0 bg-slate-50">
-        <!-- CABEÇALHO -->
-        <header class="bg-white shadow-2xs border-b border-slate-200/80 px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sticky top-0 z-10 backdrop-blur-md bg-white/95">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Painel Operacional de Suítes</h2>
-                <span id="titulo-pousada" class="bg-blue-50 text-blue-800 border border-blue-200/80 px-3 py-0.5 rounded-full text-xs font-bold w-fit shadow-2xs">Carregando...</span>
+            <!-- ATALHOS RÁPIDOS DA VITRINE -->
+            <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                <button type="button" onclick="copiarLinkVitrine()" title="Copiar link da vitrine para hóspedes" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition shadow-2xs cursor-pointer">
+                    <i class="fa-solid fa-link text-blue-600"></i> <span class="hidden md:inline">Copiar Link</span>
+                </button>
+                <a id="link-ver-vitrine" href="#" target="_blank" title="Abrir vitrine externa" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition shadow-2xs">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-emerald-600"></i> <span class="hidden md:inline">Ver Vitrine</span>
+                </a>
             </div>
-            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                <div id="kpi-mes-container" class="hidden bg-indigo-50 border border-indigo-200/80 px-3 py-1 rounded-full text-indigo-900 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-                    <i class="fa-solid fa-chart-column text-indigo-600"></i> <span id="kpi-texto-mes">Reservas no mês: 0</span>
-                </div>
-                <span id="badge-usuario-logado" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200 flex items-center gap-1.5 shadow-2xs">
-                    <i class="fa-solid fa-circle-user text-blue-600"></i>
-                    <strong id="texto-nome-usuario" class="font-bold">Carregando...</strong>
-                </span>
-                <span id="badge-perfil-cargo" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200 w-fit shadow-2xs">Perfil: Gestor</span>
-                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 w-fit flex items-center gap-1.5 shadow-2xs">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sistema Ativo
-                </span>
-            </div>
-        </header>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL (LARGURA TOTAL / WIDESCREEN) -->
+    <div class="flex-1 flex flex-col min-w-0 w-full">
 
         <!-- CORPO DA PÁGINA -->
         <main class="p-4 sm:p-6 md:p-8 flex-1 overflow-y-auto">
@@ -205,13 +203,34 @@
                     <i class="fa-solid fa-xmark"></i> Mostrar Todas
                 </button>
             </div>
-
-            <!-- GRID PRINCIPAL DE CARDS DE SUÍTES -->
+<!-- GRID PRINCIPAL DE CARDS DE SUÍTES -->
             <div id="suites-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </main>
+
+        <!-- RODAPÉ TÉCNICO MINIMALISTA (STATUS DO SISTEMA E INFORMAÇÕES SECUNDÁRIAS) -->
+        <footer class="mt-auto bg-white border-t border-slate-200/80 px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <span id="badge-perfil-cargo" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200">
+                    Perfil: Gestor
+                </span>
+                <div id="kpi-mes-container" class="hidden text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-200 flex items-center gap-1">
+                    <i class="fa-solid fa-chart-column text-indigo-500"></i>
+                    <span id="kpi-texto-mes">Reservas no mês: 0</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1.5 shadow-2xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sistema Ativo
+                </span>
+                <span class="text-slate-300">•</span>
+                <span class="text-[11px] text-slate-400 font-medium">Painel 360 &copy; Plataforma SaaS</span>
+            </div>
+        </footer>
     </div>
 
     <!-- MODAL DE COMUNICADO / BROADCAST DO SISTEMA (NOVO) -->
+  
     <div id="modal-comunicado-sistema" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-[99]">
         <div class="bg-white p-6 sm:p-7 rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 transform transition-all space-y-4">
             <div class="flex items-center gap-3">
@@ -1088,8 +1107,7 @@ let suiteFiltroDashboard = null;
                     permissoesUsuarioAtual = { hospedes: true, reservas: true, limpeza: true, financeiro: true, configuracoes: true };
 
                     document.getElementById('banner-modo-master')?.classList.remove('hidden');
-
-                    document.querySelectorAll('aside nav a, header a').forEach(link => {
+document.querySelectorAll('nav a, header a').forEach(link => {
                         const href = link.getAttribute('href');
                         if (href && href !== '#' && !href.startsWith('http') && !href.includes('admin-master.html')) {
                             const limpo = href.split('?')[0];
