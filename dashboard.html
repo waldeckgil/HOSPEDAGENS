@@ -183,7 +183,7 @@
                         </h3>
                         <p class="text-[11px] text-slate-500 mt-0.5">Selecione uma acomodação para focar a visualização ou navegue livremente.</p>
                     </div>
-                    <button id="btn-ver-todas-suites-dash" onclick="filtrarDashboardPorSuite(null)" class="text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+  <button id="btn-ver-todas-suites-dash" onclick="alternarVerTodasSuites()" class="text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-border-all"></i> Ver Todas as Suítes
                     </button>
                 </div>
@@ -901,8 +901,8 @@
             }
             return PALETA_SUITES[Math.abs(hash) % PALETA_SUITES.length];
         }
-
-        let suiteFiltroDashboard = null;
+let suiteFiltroDashboard = null;
+        let mostrarTodasSimultaneamente = false;
         let calSuiteIdAtual = null;
         let calSuiteNomeAtual = "";
         let calDataReferencia = new Date();
@@ -1752,7 +1752,7 @@
             }
         }
 
-        function renderizarSeletorSuitesTopo() {
+  function renderizarSeletorSuitesTopo() {
             const grid = document.getElementById('grid-seletor-suites-dash');
             const btnTodas = document.getElementById('btn-ver-todas-suites-dash');
             const bannerFiltrada = document.getElementById('banner-suite-filtrada');
@@ -1760,27 +1760,30 @@
             if (!grid) return;
 
             if (!suitesGlobaisCache || suitesGlobaisCache.length === 0) {
-                grid.innerHTML = '<div class="col-span-full py-3 text-center text-slate-400 text-xs font-medium">Nenhuma suíte cadastrada</div>';
+                grid.innerHTML = '<div class="col-span-full py-3 text-center text-slate-400 text-xs font-medium">Nenhuma acomodação cadastrada</div>';
                 return;
             }
 
             const totalSuites = suitesGlobaisCache.length;
 
             if (btnTodas) {
-                if (!suiteFiltroDashboard) {
-                    btnTodas.className = "text-xs font-bold bg-slate-900 text-white px-3.5 py-1.5 rounded-xl transition shadow-xs flex items-center gap-1.5 ring-2 ring-blue-500 cursor-pointer";
-                    btnTodas.innerHTML = `<i class="fa-solid fa-border-all text-blue-400"></i> Vendo Todas (${totalSuites})`;
+                if (mostrarTodasSimultaneamente) {
+                    btnTodas.className = "text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer ring-2 ring-blue-400";
+                    btnTodas.innerHTML = `<i class="fa-solid fa-layer-group"></i> Modo Focado por Suíte`;
+                } else if (suiteFiltroDashboard) {
+                    btnTodas.className = "text-xs font-bold bg-slate-800 hover:bg-slate-900 text-slate-200 px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer";
+                    btnTodas.innerHTML = `<i class="fa-solid fa-border-all"></i> Ver Todas as Suítes (${totalSuites})`;
                 } else {
-                    btnTodas.className = "text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer";
-                    btnTodas.innerHTML = `<i class="fa-solid fa-border-all"></i> Ver Todas as Suítes`;
+                    btnTodas.className = "text-xs font-bold bg-slate-900 hover:bg-black text-white px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer";
+                    btnTodas.innerHTML = `<i class="fa-solid fa-border-all"></i> Exibir Todas (${totalSuites})`;
                 }
             }
 
             if (suiteFiltroDashboard && bannerFiltrada && textoFiltrada) {
                 const sObj = suitesGlobaisCache.find(s => s.id === suiteFiltroDashboard);
                 if (sObj) {
-                    bannerFiltrada.className = `mb-5 p-3.5 rounded-2xl flex items-center justify-between shadow-2xs border border-blue-200 bg-blue-50/70 transition-all`;
-                    textoFiltrada.innerHTML = `Mostrando apenas: <strong class="uppercase text-slate-900 font-extrabold">${sObj.nome}</strong>`;
+                    bannerFiltrada.className = `mb-5 p-3.5 rounded-2xl flex items-center justify-between shadow-sm border-2 border-blue-500 bg-blue-50 transition-all`;
+                    textoFiltrada.innerHTML = `Visualizando detalhes de: <strong class="uppercase text-blue-950 font-black text-sm">${sObj.nome}</strong>`;
                     bannerFiltrada.classList.remove('hidden');
                 }
             } else if (bannerFiltrada) {
@@ -1823,47 +1826,53 @@
                 let textoValorClasses = '';
                 let iconeClasses = '';
 
+                // CORES VIVAS DE ALTO CONTRASTE (RACK PROFISSIONAL)
                 if (estado === 'Ocupada') {
+                    // OCUPADA: Fundo Chumbo/Escuro com alto contraste imediato
                     cardClasses = isAtiva
-                        ? 'bg-slate-100 border-2 border-slate-700 ring-2 ring-blue-500 shadow-sm'
-                        : 'bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs';
-                    iconeClasses = 'bg-slate-100 text-slate-700';
-                    badgeStatusHtml = `<span class="text-[9px] bg-red-100 text-red-800 border border-red-200 font-extrabold px-1.5 py-0.5 rounded-full">Ocupada</span>`;
-                    textoTituloClasses = 'text-slate-900';
-                    textoValorClasses = 'text-slate-500';
+                        ? 'bg-slate-900 border-2 border-red-500 ring-4 ring-red-400/40 shadow-lg scale-[1.03]'
+                        : 'bg-slate-800 hover:bg-slate-900 border-2 border-slate-700 shadow-sm';
+                    iconeClasses = 'bg-slate-700 text-red-400';
+                    badgeStatusHtml = `<span class="text-[10px] bg-red-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs uppercase tracking-wider">Ocupada</span>`;
+                    textoTituloClasses = 'text-white';
+                    textoValorClasses = 'text-slate-300 font-medium';
                 } else if (estado === 'Em Limpeza') {
+                    // EM LIMPEZA: Âmbar/Laranja vibrante
                     cardClasses = isAtiva
-                        ? 'bg-amber-50 border-2 border-amber-500 ring-2 ring-blue-500 shadow-sm'
-                        : 'bg-white hover:bg-amber-50/50 border border-amber-200 shadow-2xs';
-                    iconeClasses = 'bg-amber-100 text-amber-800';
-                    badgeStatusHtml = `<span class="text-[9px] bg-amber-500 text-white font-extrabold px-1.5 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-spinner fa-spin text-[8px]"></i> Limpeza</span>`;
+                        ? 'bg-amber-50 border-2 border-amber-600 ring-4 ring-amber-400/40 shadow-lg scale-[1.03]'
+                        : 'bg-amber-50 hover:bg-amber-100 border-2 border-amber-400 shadow-sm';
+                    iconeClasses = 'bg-amber-500 text-white';
+                    badgeStatusHtml = `<span class="text-[10px] bg-amber-600 text-white font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs uppercase tracking-wider"><i class="fa-solid fa-spinner fa-spin text-[8px]"></i> Limpando</span>`;
                     textoTituloClasses = 'text-amber-950';
-                    textoValorClasses = 'text-amber-700';
+                    textoValorClasses = 'text-amber-800 font-semibold';
                 } else if (estado === 'Limpeza') {
+                    // LIMPEZA PENDENTE: Rosa/Fúcsia Marcante
                     cardClasses = isAtiva
-                        ? 'bg-pink-50 border-2 border-pink-500 ring-2 ring-blue-500 shadow-sm'
-                        : 'bg-white hover:bg-pink-50/50 border border-pink-200 shadow-2xs';
-                    iconeClasses = 'bg-pink-100 text-pink-700';
-                    badgeStatusHtml = `<span class="text-[9px] bg-pink-600 text-white font-extrabold px-1.5 py-0.5 rounded-full">Limpeza</span>`;
+                        ? 'bg-pink-50 border-2 border-pink-600 ring-4 ring-pink-400/40 shadow-lg scale-[1.03]'
+                        : 'bg-pink-50 hover:bg-pink-100 border-2 border-pink-400 shadow-sm';
+                    iconeClasses = 'bg-pink-600 text-white';
+                    badgeStatusHtml = `<span class="text-[10px] bg-pink-700 text-white font-black px-2 py-0.5 rounded-full shadow-xs uppercase tracking-wider">Limpeza</span>`;
                     textoTituloClasses = 'text-pink-950';
-                    textoValorClasses = 'text-pink-700';
+                    textoValorClasses = 'text-pink-800 font-semibold';
                 } else if (estado === 'Reserva') {
-                    const labelReserva = diasAteProxima === 1 ? 'Reserva Amanhã' : `Reserva (${diasAteProxima}d)`;
+                    // RESERVA FUTURA / IMINENTE: Azul Royal Vivo
+                    const labelReserva = diasAteProxima === 1 ? 'Chega Amanhã' : `Reserva (${diasAteProxima}d)`;
                     cardClasses = isAtiva
-                        ? 'bg-blue-50 border-2 border-blue-600 ring-2 ring-blue-500 shadow-sm'
-                        : 'bg-white hover:bg-blue-50/50 border border-blue-200 shadow-2xs';
-                    iconeClasses = 'bg-blue-100 text-blue-800';
-                    badgeStatusHtml = `<span class="text-[9px] bg-blue-100 text-blue-900 border border-blue-300 font-extrabold px-1.5 py-0.5 rounded-full">${labelReserva}</span>`;
+                        ? 'bg-blue-50 border-2 border-blue-600 ring-4 ring-blue-400/40 shadow-lg scale-[1.03]'
+                        : 'bg-blue-50 hover:bg-blue-100 border-2 border-blue-400 shadow-sm';
+                    iconeClasses = 'bg-blue-600 text-white';
+                    badgeStatusHtml = `<span class="text-[10px] bg-blue-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs uppercase tracking-wider">${labelReserva}</span>`;
                     textoTituloClasses = 'text-blue-950';
-                    textoValorClasses = 'text-blue-700';
+                    textoValorClasses = 'text-blue-800 font-semibold';
                 } else {
+                    // LIVRE / DISPONÍVEL: Verde Esmeralda Marcante
                     cardClasses = isAtiva
-                        ? 'bg-emerald-50 border-2 border-emerald-500 ring-2 ring-blue-500 shadow-sm'
-                        : 'bg-white hover:bg-emerald-50/40 border border-emerald-200 shadow-2xs';
-                    iconeClasses = 'bg-emerald-100 text-emerald-800';
-                    badgeStatusHtml = `<span class="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-1.5 py-0.5 rounded-full">Livre</span>`;
-                    textoTituloClasses = 'text-slate-900';
-                    textoValorClasses = 'text-slate-500';
+                        ? 'bg-emerald-50 border-2 border-emerald-600 ring-4 ring-emerald-400/40 shadow-lg scale-[1.03]'
+                        : 'bg-emerald-50/70 hover:bg-emerald-100 border-2 border-emerald-500 shadow-sm';
+                    iconeClasses = 'bg-emerald-600 text-white';
+                    badgeStatusHtml = `<span class="text-[10px] bg-emerald-600 text-white font-black px-2 py-0.5 rounded-full shadow-xs uppercase tracking-wider">Livre</span>`;
+                    textoTituloClasses = 'text-emerald-950';
+                    textoValorClasses = 'text-emerald-800 font-semibold';
                 }
 
                 const subTexto = (temPermissao('financeiro') && suite.valor_diaria)
@@ -1871,20 +1880,23 @@
                     : `Acomodação`;
 
                 html += `
-                    <div onclick="filtrarDashboardPorSuite('${suite.id}')" class="cursor-pointer p-3 rounded-xl transition-all group flex flex-col justify-between gap-1.5 ${cardClasses}">
+                    <div onclick="filtrarDashboardPorSuite('${suite.id}')" class="cursor-pointer p-3 rounded-2xl transition-all duration-200 group flex flex-col justify-between gap-2 ${cardClasses}">
                         <div class="flex items-center justify-between">
-                            <div class="w-6 h-6 ${iconeClasses} rounded-lg flex items-center justify-center text-[10px]">
+                            <div class="w-7 h-7 ${iconeClasses} rounded-xl flex items-center justify-center text-xs font-bold shadow-2xs">
                                 <i class="fa-solid fa-bed"></i>
                             </div>
                             ${badgeStatusHtml}
                         </div>
                         <div>
-                            <h4 class="font-bold text-xs uppercase truncate ${textoTituloClasses}">${suite.nome}</h4>
-                            <p class="text-[10px] truncate ${textoValorClasses} mt-0.5">${subTexto}</p>
+                            <h4 class="font-extrabold text-xs uppercase truncate ${textoTituloClasses}">${suite.nome}</h4>
+                            <p class="text-[11px] truncate ${textoValorClasses} mt-0.5">${subTexto}</p>
                         </div>
-                        <span class="text-[9px] font-extrabold text-blue-600">
-                            ${isAtiva ? '● SELECIONADA' : ''}
-                        </span>
+                        <div class="pt-1 border-t border-black/5 flex items-center justify-between">
+                            <span class="text-[9px] font-black uppercase tracking-wider ${isAtiva ? 'text-blue-600 underline' : 'text-slate-400 opacity-80'}">
+                                ${isAtiva ? '✓ Selecionada' : 'Clique p/ abrir'}
+                            </span>
+                            <i class="fa-solid fa-arrow-right text-[9px] ${isAtiva ? 'text-blue-600' : 'text-slate-400 opacity-60'}"></i>
+                        </div>
                     </div>
                 `;
             });
@@ -1893,7 +1905,14 @@
         }
 
         function filtrarDashboardPorSuite(suiteId) {
+            mostrarTodasSimultaneamente = false;
             suiteFiltroDashboard = (suiteFiltroDashboard === suiteId) ? null : suiteId;
+            carregarDashboard();
+        }
+
+        function alternarVerTodasSuites() {
+            mostrarTodasSimultaneamente = !mostrarTodasSimultaneamente;
+            suiteFiltroDashboard = null;
             carregarDashboard();
         }
 
@@ -1975,10 +1994,28 @@
             } else {
                 cardAvisoPausadas?.classList.add('hidden');
             }
-
-            const container = document.getElementById('suites-container');
+const container = document.getElementById('suites-container');
             container.innerHTML = '';
-            
+
+            // Se nenhuma suíte estiver selecionada e o usuário não pediu para ver todas juntas:
+            if (!suiteFiltroDashboard && !mostrarTodasSimultaneamente) {
+                container.innerHTML = `
+                    <div class="col-span-full py-10 px-6 text-center bg-white rounded-3xl border-2 border-dashed border-slate-300 shadow-2xs">
+                        <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl shadow-xs">
+                            <i class="fa-solid fa-arrow-pointer"></i>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Painel de Foco Operacional</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
+                            Clique em qualquer acomodação no <strong>Mapa Rápido acima</strong> para abrir seus dados completos, gerenciar hóspedes ou adicionar reservas.
+                        </p>
+                        <button type="button" onclick="alternarVerTodasSuites()" class="mt-4 text-xs font-bold bg-slate-900 hover:bg-black text-white px-4 py-2.5 rounded-xl transition shadow-xs inline-flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-border-all text-blue-400"></i> Ou expandir todas as ${suitesGlobaisCache.length} acomodações juntas
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
             const suitesParaExibir = suiteFiltroDashboard 
                 ? suitesGlobaisCache.filter(s => s.id === suiteFiltroDashboard) 
                 : suitesGlobaisCache;
@@ -1992,7 +2029,7 @@
                     </div>`;
                 return;
             }
-
+     
             for (const suite of suitesParaExibir) {
                 const estaAtiva = (suite.ativa !== false && suite.ativa !== 'false');
                 const tagPausadaHtml = !estaAtiva 
