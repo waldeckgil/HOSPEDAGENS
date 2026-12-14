@@ -523,11 +523,11 @@
             const pagamentos = resPagamentos.data || [];
             const suites = resSuites.data || [];
 
-            mapaSuitesGlobal = {};
+   mapaSuitesGlobal = {};
             suites.forEach(s => {
-                mapaSuitesGlobal[s.id] = s.nome || 'Suíte';
+                const sufixoInativa = s.excluida_em ? ' (Inativa)' : '';
+                mapaSuitesGlobal[s.id] = (s.nome || 'Suíte') + sufixoInativa;
             });
-
             pagamentosPorReservaGlobal = {};
             pagamentos.forEach(p => {
                 if (p.reserva_id) {
@@ -973,7 +973,10 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Excluindo...';
 
-            try {
+     try {
+                // Identifica a reserva e a suíte antes da exclusão
+                const reservaAlvo = todasReservasCache.find(r => r.id === reservaIdParaExcluir);
+
                 // 1. Remove pagamentos vinculados
                 await supabaseClient.from('hospede_pagamentos').delete().eq('reserva_id', reservaIdParaExcluir);
 
@@ -985,6 +988,14 @@
                     .eq('pousada_id', usuarioIdAtual);
 
                 if (error) throw error;
+
+                // 3. Se a reserva excluída estava ocupando a suíte, libera o quarto no painel
+                if (reservaAlvo && reservaAlvo.suite_id && (reservaAlvo.status === 'Ocupada' || reservaAlvo.status === 'Aprovada')) {
+                    await supabaseClient.rpc('fn_atualizar_status_governanca', {
+                        p_suite_id: reservaAlvo.suite_id,
+                        p_novo_status: 'Disponível'
+                    });
+                }
 
                 mostrarToast("Registro excluído com sucesso!", "sucesso");
                 fecharModalExcluir();

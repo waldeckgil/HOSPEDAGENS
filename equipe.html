@@ -344,11 +344,10 @@
     </div>
 
     <script>
-        const SUPABASE_URL = 'https://evrkniykafvydnhxycit.supabase.co';
+ const SUPABASE_URL = 'https://evrkniykafvydnhxycit.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_TCHdTjTVsu652onrjqjptw_RUCJaqTs';
         const EMAIL_MASTER_ADMIN = 'waldeckgil@gmail.com';
-        const URL_SISTEMA_LOGIN = 'https://gestaopousadas.netlify.app/index.html';
-
+        const URL_SISTEMA_LOGIN = `${window.location.origin}/index.html`;
         const paramsUrl = new URLSearchParams(window.location.search);
         const pousadaIdUrl = paramsUrl.get('pousada_id');
         const temSessaoMaster = localStorage.getItem('supabase_master_admin_session');

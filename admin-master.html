@@ -707,9 +707,12 @@
                 if(uData) usuarios = uData;
             } catch(e){}
 
-            const { data: suites } = await supabaseClient.from('suites').select('pousada_id, ativa');
+     // Busca apenas suítes não excluídas (Soft Delete ativo)
+            const { data: suites } = await supabaseClient
+                .from('suites')
+                .select('pousada_id, ativa')
+                .is('excluida_em', null);
             const hoje = new Date(); hoje.setHours(0,0,0,0);
-
             pousadasCache = pousadas.map(p => {
                 const totalSuitesAtivas = suites ? suites.filter(s => s.pousada_id === p.id && s.ativa).length : 0;
                 const faixaCalculada = calcularFaixaPorSuites(totalSuitesAtivas);
@@ -1038,13 +1041,26 @@
                 return;
             }
 
-            if(nome_gestor){
+  if(nome_gestor){
                 try {
-                    const { data: existU } = await supabaseClient.from('usuarios').select('id').eq('pousada_id', id).maybeSingle();
+                    // Localiza estritamente o gestor 'dono' para não sobrescrever recepcionistas e camareiras
+                    const { data: existU } = await supabaseClient
+                        .from('usuarios')
+                        .select('id')
+                        .eq('pousada_id', id)
+                        .eq('cargo', 'dono')
+                        .maybeSingle();
+
                     if(existU){
-                        await supabaseClient.from('usuarios').update({ nome_completo: nome_gestor }).eq('pousada_id', id);
+                        await supabaseClient
+                            .from('usuarios')
+                            .update({ nome_completo: nome_gestor })
+                            .eq('pousada_id', id)
+                            .eq('cargo', 'dono');
                     } else {
-                        await supabaseClient.from('usuarios').insert({ user_id: id, pousada_id: id, nome_completo: nome_gestor });
+                        await supabaseClient
+                            .from('usuarios')
+                            .insert({ user_id: id, pousada_id: id, nome_completo: nome_gestor, cargo: 'dono', ativo: true });
                     }
                 } catch(uErr){
                     console.warn("Aviso tabela usuarios:", uErr);
@@ -1321,8 +1337,10 @@
             );
             renderizarTabela(filtradas);
         }
-
-        async function fazerLogout(){
+async function fazerLogout(){
+            sessionStorage.removeItem('master_pousada_ativa');
+            sessionStorage.removeItem('master_pousada_nome');
+            localStorage.removeItem('supabase_master_admin_session');
             await supabaseClient.auth.signOut();
             window.location.href = 'index.html';
         }

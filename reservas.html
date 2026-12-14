@@ -181,10 +181,20 @@
                 return;
             }
 
-            const user = session.user;
-            usuarioIdAtual = user.id;
+const user = session.user;
+            const params = new URLSearchParams(window.location.search);
+            const pousadaIdParam = params.get('pousada_id');
 
-            const { data: pousada } = await supabaseClient.from('pousadas').select('nome').eq('id', user.id).maybeSingle();
+            // Resolução inteligente de Multi-Tenancy (Dono, Equipe ou Master)
+            const { data: usuarioPerfil } = await supabaseClient
+                .from('usuarios')
+                .select('pousada_id, cargo')
+                .eq('user_id', user.id)
+                .maybeSingle();
+
+            usuarioIdAtual = pousadaIdParam || usuarioPerfil?.pousada_id || user.id;
+
+            const { data: pousada } = await supabaseClient.from('pousadas').select('nome').eq('id', usuarioIdAtual).maybeSingle();
             const nomePousada = (pousada && pousada.nome) ? pousada.nome : "Minha Pousada";
 
             document.title = `${nomePousada} - Gestão de Reservas`;

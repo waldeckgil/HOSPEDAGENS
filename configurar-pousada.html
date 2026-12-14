@@ -453,12 +453,12 @@
                 document.getElementById('horario-checkout').value = pousada.horario_checkout ?? '';
                 document.getElementById('aceita-pet').checked = pousada.aceita_pet === true || pousada.aceita_pet === 'true';
             }
-
-            // Busca as suítes
+// Busca as suítes ativas (ignora suítes arquivadas pelo soft-delete)
             const { data: suites, error: errSuites } = await supabaseClient
                 .from('suites')
                 .select('id, nome, fotos, ativa, valor_diaria, hospedes_inclusos, capacidade_hospedes, usa_adicional_customizado, valor_hospede_extra_customizado')
                 .eq('pousada_id', pousadaId)
+                .is('excluida_em', null)
                 .order('nome');
 
             if (errSuites) {
@@ -641,16 +641,24 @@
 
                 modal.classList.remove('hidden');
 
-                btnSim.onclick = async () => {
+   btnSim.onclick = async () => {
                     modal.classList.add('hidden');
-                    const { error } = await supabaseClient.from('suites').delete().eq('id', suiteId);
-                    if (error) {
-                        mostrarMensagem('Erro ao excluir suíte: ' + error.message, 'erro');
-                        mostrarToast('Erro', 'Não foi possível excluir a suíte.', 'erro');
+                    
+                    // Exclusão Segura: valida reservas ativas e aplica Soft Delete para proteger relatórios
+                    const { data: respExclusao, error: errExclusao } = await supabaseClient.rpc('fn_excluir_suite_segura', {
+                        p_suite_id: suiteId,
+                        p_pousada_id: usuarioIdAtual
+                    });
+
+                    if (errExclusao || !respExclusao || respExclusao.sucesso === false) {
+                        const msgErro = respExclusao?.mensagem || errExclusao?.message || 'Não foi possível excluir a suíte.';
+                        mostrarMensagem(msgErro, 'alerta');
+                        mostrarToast('Ação Bloqueada', msgErro, 'alerta');
                         return;
                     }
+
                     rowDiv.remove();
-                    mostrarToast('Sucesso', 'Suíte excluída com sucesso!');
+                    mostrarToast('Sucesso', respExclusao.mensagem || 'Suíte processada com sucesso!');
                 };
 
                 btnNao.onclick = () => { modal.classList.add('hidden'); };

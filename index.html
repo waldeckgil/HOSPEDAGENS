@@ -200,7 +200,7 @@
                     return;
                 }
 
-                // 2. CASO SEJA O SUPER ADMINISTRADOR MASTER:
+     // 2. CASO SEJA O SUPER ADMINISTRADOR MASTER:
                 if(email.toLowerCase() === EMAIL_MASTER_ADMIN.toLowerCase()){
                     await supabaseMasterClient.auth.signInWithPassword({ email, password });
                     document.getElementById('login-header').classList.add('hidden');
@@ -208,6 +208,11 @@
                     document.getElementById('card-escolha-master').classList.remove('hidden');
                     return;
                 }
+
+                // Higienização de sessão: impede que colaboradores herdem dados residuais do Master
+                sessionStorage.removeItem('master_pousada_ativa');
+                sessionStorage.removeItem('master_pousada_nome');
+                localStorage.removeItem('supabase_master_admin_session');
 
                 const userId = resultado.data.user.id;
 

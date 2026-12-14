@@ -999,9 +999,9 @@
             carregarDadosView();
         }
 
-        async function carregarSuitesParaFiltro() {
+   async function carregarSuitesParaFiltro() {
             try {
-                const { data, error } = await supabaseClient.from('suites').select('id,nome').eq('pousada_id', usuarioIdAtual).order('nome');
+                const { data, error } = await supabaseClient.from('suites').select('id,nome').eq('pousada_id', usuarioIdAtual).is('excluida_em', null).order('nome');
                 if (!error && data) {
                     suitesDaPousadaCache = data;
                     renderizarFiltroSuites([]); 
@@ -1661,13 +1661,13 @@
                             protocolo: protoCurto
                         };
                     });
-                } else if (ehViewHospedagens) {
+           } else if (ehViewHospedagens) {
                     const { data: todasSuites, error: errSuites } = await supabaseClient
                         .from('suites')
                         .select('id, nome')
                         .eq('pousada_id', usuarioIdAtual)
+                        .is('excluida_em', null)
                         .order('nome');
-
                     const resView = await supabaseClient.from(viewAtualSelecionada).select('*').eq('pousada_id', usuarioIdAtual);
                     let reservasAtivasView = resView.data || [];
 
@@ -2362,10 +2362,9 @@
             const elSuiteNome = document.getElementById('cal-geral-rel-suite-nome');
             if (elSuiteNome) elSuiteNome.innerText = 'Carregando...';
             
-            try {
-                const { data: suites } = await supabaseClient.from('suites').select('id,nome,capacidade_hospedes,hospedes_inclusos,valor_diaria').eq('pousada_id', usuarioIdAtual).order('nome');
+       try {
+                const { data: suites } = await supabaseClient.from('suites').select('id,nome,capacidade_hospedes,hospedes_inclusos,valor_diaria').eq('pousada_id', usuarioIdAtual).is('excluida_em', null).order('nome');
                 const { data: reservas } = await supabaseClient.from('reservas').select('suite_id,checkin,checkout,status').eq('pousada_id', usuarioIdAtual).in('status', ['Aprovada','Ocupada','Reservado']);
-                
                 calGeralRelSuitesCache = suites || [];
                 calGeralRelReservasCache = reservas || [];
                 
@@ -2782,9 +2781,13 @@
                     observacao: obs||null
                 };
 
-                const { data: nova, error } = await supabaseClient.from('reservas').insert([dadosReserva]).select().single();
+     const { data: nova, error } = await supabaseClient.from('reservas').insert([dadosReserva]).select().single();
                 
                 if (error) {
+                    if (error.code === '23P01' || error.message?.includes('impedir_overbooking_suite')) {
+                        mostrarToast("Conflito de Reserva", "Esta suíte acabou de ser reservada para este período. Escolha outra data ou acomodação.", "alerta", 6000);
+                        return;
+                    }
                     if (error.message && (error.message.includes('row-level security') || error.message.includes('policy'))) {
                         fecharModalNovaReservaCalendario();
                         abrirModalModoLeitura();

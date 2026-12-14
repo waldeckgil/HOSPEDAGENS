@@ -1899,10 +1899,15 @@
                 const reservasDaSuite = reservasGlobaisCache.filter(r => r.suite_id === suiteId && r.status === 'Aprovada');
                 const temEstadiaOcupada = reservasDaSuite.some(r => r.checkin <= hojeStr && r.checkout > hojeStr);
 
-                const statusRestaurado = temEstadiaOcupada ? 'Ocupada' : 'Disponível';
+ const statusRestaurado = temEstadiaOcupada ? 'Ocupada' : 'Disponível';
 
-                const { error } = await supabaseClient.from('suites').update({ status: statusRestaurado }).eq('id', suiteId);
+                // Atualização segura via RPC de governança
+                const { data: respGov, error } = await supabaseClient.rpc('fn_atualizar_status_governanca', {
+                    p_suite_id: suiteId,
+                    p_novo_status: statusRestaurado
+                });
                 if (error) throw error;
+                if (respGov && respGov.sucesso === false) throw new Error(respGov.mensagem);
 
                 if (temEstadiaOcupada) {
                     mostrarToast("Higienização Concluída", "A suíte voltou ao status normal de OCUPADA com o hóspede na casa.", "sucesso");
@@ -1918,8 +1923,8 @@
         async function carregarDashboard() {
             await carregarPousada();
 
-            const [resSuites, resReservas, resPagamentos, resTarifas] = await Promise.all([
-                supabaseClient.from('suites').select('*').eq('pousada_id', usuarioIdAtual).order('nome'),
+const [resSuites, resReservas, resPagamentos, resTarifas] = await Promise.all([
+                supabaseClient.from('suites').select('*').eq('pousada_id', usuarioIdAtual).is('excluida_em', null).order('nome'),
                 supabaseClient.from('reservas').select('*').eq('pousada_id', usuarioIdAtual),
                 supabaseClient.from('hospede_pagamentos').select('*').eq('pousada_id', usuarioIdAtual),
                 supabaseClient.from('tarifas_especiais').select('*').eq('pousada_id', usuarioIdAtual)
@@ -3624,24 +3629,32 @@
                 if (reservaIdEditada) {
                     await supabaseClient.from('reservas').update({ observacao: observacaoInformada }).eq('id', reservaIdEditada);
                 }
-            } else if (status === 'Reservado' || status === 'Ocupada' || status === 'Aprovada' || status === 'Checkout') {
+     } else if (status === 'Reservado' || status === 'Ocupada' || status === 'Aprovada' || status === 'Checkout') {
                 if (reservaIdEditada) {
                     const { error: errResUpdate } = await supabaseClient.from('reservas').update(dadosReserva).eq('id', reservaIdEditada);
                     if (errResUpdate) {
-                        mostrarErroModal("Falha ao atualizar reserva: " + errResUpdate.message);
+                        if (errResUpdate.code === '23P01' || errResUpdate.message?.includes('impedir_overbooking_suite')) {
+                            mostrarErroModal("⚠️ <strong>Conflito de Reserva (Overbooking):</strong> Esta acomodação já possui uma reserva confirmada para este período. Escolha outra acomodação ou altere as datas.");
+                        } else {
+                            mostrarErroModal("Falha ao atualizar reserva: " + errResUpdate.message);
+                        }
                         return;
                     }
                 } else {
                     const { data: novaReservaInserida, error: errIns } = await supabaseClient.from('reservas').insert([dadosReserva]).select('*');
                     if (errIns) {
-                        mostrarErroModal("Falha ao registrar reserva: " + errIns.message);
+                        if (errIns.code === '23P01' || errIns.message?.includes('impedir_overbooking_suite')) {
+                            mostrarErroModal("⚠️ <strong>Conflito de Reserva (Overbooking):</strong> Esta acomodação acabou de ser reservada para este período (via vitrine ou recepção). Escolha outra data ou acomodação.");
+                        } else {
+                            mostrarErroModal("Falha ao registrar reserva: " + errIns.message);
+                        }
                         return;
                     }
                     if (novaReservaInserida && novaReservaInserida.length > 0) {
                         reservaIdFinal = novaReservaInserida[0].id;
                     }
                 }
-            } else if (status === 'Disponível' && reservaIdEditada) {
+            }else if (status === 'Disponível' && reservaIdEditada) {
                 const rObj = reservasGlobaisCache.find(r => r.id === reservaIdEditada);
                 const hoje = new Date().toLocaleDateString('sv-SE');
                 if (rObj && rObj.checkin <= hoje) {

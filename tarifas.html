@@ -663,11 +663,11 @@
         }
 
         async function atualizarCardAssinatura(pousada) {
-            const { data: suites } = await supabaseClient
+  const { data: suites } = await supabaseClient
                 .from('suites')
                 .select('id, ativa')
-                .eq('pousada_id', usuarioIdAtual);
-
+                .eq('pousada_id', usuarioIdAtual)
+                .is('excluida_em', null);
             const totalAtivas = suites ? suites.filter(s => s.ativa === true).length : 0;
             const elTotalSuites = document.getElementById('assinatura-suites');
             if (elTotalSuites) elTotalSuites.innerText = totalAtivas;
@@ -986,9 +986,9 @@
             mostrarToast("Regras da pousada salvas com sucesso!");
             await protegerPagina();
         }
-
-        async function carregarSuitesETarifas() {
-            let { data: suites } = await supabaseClient.from('suites').select('*').eq('pousada_id', usuarioIdAtual).order('nome');
+async function carregarSuitesETarifas() {
+            let { data: suites } = await supabaseClient.from('suites').select('*').eq('pousada_id', usuarioIdAtual).is('excluida_em', null).order('nome');
+    
             suitesCache = suites || [];
             
             const selectSuiteTarifa = document.getElementById('select-suite-tarifa');

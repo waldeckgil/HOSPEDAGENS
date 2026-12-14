@@ -57,61 +57,97 @@
             const SUPABASE_URL = 'https://evrkniykafvydnhxycit.supabase.co';
             const SUPABASE_KEY = 'sb_publishable_TCHdTjTVsu652onrjqjptw_RUCJaqTs';
             window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-            document.getElementById('signup-form').addEventListener('submit', async (e) => {
+document.getElementById('signup-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 
-                document.getElementById('success-message').classList.add('hidden');
-                document.getElementById('error-message').classList.add('hidden');
+                const btnSubmit = e.target.querySelector('button[type="submit"]');
+                const errorMsg = document.getElementById('error-message');
+                const successMsg = document.getElementById('success-message');
 
-                const email = document.getElementById('email').value;
+                successMsg.classList.add('hidden');
+                errorMsg.classList.add('hidden');
+
+                const email = document.getElementById('email').value.trim();
                 const password = document.getElementById('password').value;
 
                 if (password.length < 6) {
-                    const errorMsg = document.getElementById('error-message');
                     errorMsg.innerText = 'A senha deve ter pelo menos 6 caracteres.';
                     errorMsg.classList.remove('hidden');
                     return;
                 }
 
-                // 1. Realiza o Cadastro
-                const { data: signUpData, error: signUpError } = await window.supabaseClient.auth.signUp({ 
-                    email, 
-                    password 
-                });
+                // Trava o botão contra duplo clique
+                btnSubmit.disabled = true;
+                const textoOriginalBtn = btnSubmit.innerHTML;
+                btnSubmit.innerHTML = 'Criando conta...';
 
-                if (signUpError) {
-                    const errorMsg = document.getElementById('error-message');
-                    errorMsg.innerText = 'Erro no cadastro: ' + signUpError.message;
-                    errorMsg.classList.remove('hidden');
-                    console.error('Detalhes do erro:', signUpError);
-                    return;
-                }
+                try {
+                    // Limpeza de sessões residuais
+                    sessionStorage.removeItem('master_pousada_ativa');
+                    sessionStorage.removeItem('master_pousada_nome');
+                    localStorage.removeItem('supabase_master_admin_session');
 
-                // 2. Se o cadastro funcionou, faz o login automático imediatamente
-                const { data: signInData, error: signInError } = await window.supabaseClient.auth.signInWithPassword({
-                    email,
-                    password
-                });
+                    // 1. Realiza o Cadastro no Auth
+                    const { data: signUpData, error: signUpError } = await window.supabaseClient.auth.signUp({ 
+                        email, 
+                        password,
+                        options: {
+                            data: { cargo: 'dono' }
+                        }
+                    });
 
-                if (signInError) {
-                    // Se o login automático falhar (raro, mas possível se o email não estiver confirmado),
-                    // o usuário pode precisar confirmar manualmente, mas avisamos o erro.
-                    const errorMsg = document.getElementById('error-message');
-                    errorMsg.innerText = 'Cadastro realizado, mas login automático falhou: ' + signInError.message + '. Tente logar manualmente.';
-                    errorMsg.classList.remove('hidden');
-                    console.error('Erro no login automático:', signInError);
-                } else {
-                    // Login automático funcionou! O Supabase gera a sessão no LocalStorage.
-                    document.getElementById('success-message').innerText = 'Cadastro e login realizados com sucesso! Redirecionando...';
-                    document.getElementById('success-message').classList.remove('hidden');
+                    if (signUpError) throw signUpError;
+
+                    // 2. Login automático imediato
+                    const { data: signInData, error: signInError } = await window.supabaseClient.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                    if (signInError) throw new Error('Cadastro realizado, mas o login automático falhou: ' + signInError.message);
+
+                    const novoUsuario = signInData.user;
+                    const pousadaIdInicial = novoUsuario.id;
+
+                    // 3. Inicializa a Pousada na tabela pousadas
+                    await window.supabaseClient.from('pousadas').upsert([{
+                        id: pousadaIdInicial,
+                        status: 'active'
+                    }], { onConflict: 'id' });
+
+                    // 4. Inicializa o Gestor na tabela usuarios com privilégios totais de dono
+                    await window.supabaseClient.from('usuarios').upsert([{
+                        user_id: novoUsuario.id,
+                        pousada_id: pousadaIdInicial,
+                        email: email.toLowerCase(),
+                        cargo: 'dono',
+                        ativo: true,
+                        permissoes: {
+                            configuracoes: true,
+                            financeiro: true,
+                            hospedes: true,
+                            reservas: true,
+                            limpeza: true
+                        }
+                    }], { onConflict: 'user_id' });
+
+                    // Sucesso absoluto e redirecionamento
+                    successMsg.innerText = 'Conta criada com sucesso! Redirecionando para configuração...';
+                    successMsg.classList.remove('hidden');
                     
-                    // Redireciona para a configuração
                     setTimeout(() => {
                         window.location.href = 'configurar-pousada.html';
-                    }, 1000);
+                    }, 1200);
+
+                } catch (err) {
+                    console.error('Erro no fluxo de cadastro:', err);
+                    errorMsg.innerText = 'Erro no cadastro: ' + (err.message || 'Verifique seus dados.');
+                    errorMsg.classList.remove('hidden');
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = textoOriginalBtn;
                 }
             });
+    
         };
     </script>
 </body>

@@ -1473,47 +1473,45 @@
                     urlDocumentoAnexo = publicUrl;
                 }
             }
+// 2. INSERÇÃO SEGURA VIA RPC NO POSTGRESQL (BLINDAGEM ANTI-FRAUDE E OVERBOOKING)
+            const { data: respostaRpc, error: errRpc } = await supabaseClient.rpc('fn_criar_reserva_segura', {
+                p_pousada_id: pousadaIdGlobal,
+                p_suite_id: suiteId,
+                p_checkin: checkinVal,
+                p_checkout: checkoutVal,
+                p_hospede_nome: document.getElementById('nome-hospede').value.trim(),
+                p_email: document.getElementById('email-hospede').value.trim(),
+                p_whatsapp: document.getElementById('whatsapp-hospede').value.trim(),
+                p_cpf: document.getElementById('cpf-hospede').value.trim(),
+                p_rg: rgVal || null,
+                p_cep: document.getElementById('cep-hospede').value.trim() || null,
+                p_endereco: document.getElementById('endereco-hospede').value.trim(),
+                p_numero: document.getElementById('numero-hospede').value.trim(),
+                p_bairro: document.getElementById('bairro-hospede').value.trim(),
+                p_cidade: document.getElementById('cidade-hospede').value.trim(),
+                p_uf: document.getElementById('uf-hospede').value.trim().toUpperCase(),
+                p_documento_url: urlDocumentoAnexo,
+                p_adultos: qtdAdultos,
+                p_criancas: qtdCriancas,
+                p_idades_criancas: idadesCriancasArr.join(', '),
+                p_tem_pet: temPetCheck
+            });
 
-            // 2. INSERÇÃO NA TABELA RESERVAS
-            const { data: novaReserva, error: errReserva } = await supabaseClient.from('reservas').insert([{
-                pousada_id: pousadaIdGlobal,
-                suite_id: suiteId,
-                hospede_nome: document.getElementById('nome-hospede').value.trim(),
-                email: document.getElementById('email-hospede').value.trim(),
-                whatsapp_hospede: document.getElementById('whatsapp-hospede').value.trim(),
-                cpf: document.getElementById('cpf-hospede').value.trim(),
-                rg: rgVal || null,
-                cep: document.getElementById('cep-hospede').value.trim() || null,
-                endereco: document.getElementById('endereco-hospede').value.trim(),
-                numero: document.getElementById('numero-hospede').value.trim(),
-                bairro: document.getElementById('bairro-hospede').value.trim(),
-                cidade: document.getElementById('cidade-hospede').value.trim(),
-                uf: document.getElementById('uf-hospede').value.trim().toUpperCase(),
-                documento_url: urlDocumentoAnexo,
-                checkin: checkinVal,
-                checkout: checkoutVal,
-                qtd_adultos: qtdAdultos,
-                qtd_criancas: qtdCriancas,
-                idades_criancas: idadesCriancasArr.join(', '),
-                tem_pet: temPetCheck,
-                taxa_pet: valorPetTotal,
-                valor_total: valorTotalFinal,
-                status: 'Pendente',
-                criado_em: new Date().toISOString()
-            }]).select();
-            
-            if (errReserva) {
+            if (errRpc || !respostaRpc || respostaRpc.sucesso === false) {
                 btnEnviar.disabled = false;
                 btnEnviar.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Enviar Solicitação`;
-                msgErro.innerText = "Erro ao enviar solicitação: " + errReserva.message;
+                const mensagemErro = respostaRpc?.mensagem || errRpc?.message || "Erro ao processar sua reserva com segurança.";
+                msgErro.innerText = mensagemErro;
                 msgErro.classList.remove('hidden');
-                mostrarAviso("Ocorreu um erro ao salvar a solicitação.", "erro");
+                mostrarAviso(mensagemErro, "erro");
                 return;
             }
 
-            const reservaCriada = (novaReserva && novaReserva.length > 0) ? novaReserva[0] : {};
-            const protocoloID = reservaCriada.id ? reservaCriada.id.substring(0, 8).toUpperCase() : 'REC-' + Date.now().toString().slice(-6);
-
+            // Recupera o ID e o valor oficial auditado e gravado pelo banco de dados
+            const reservaIdOficial = respostaRpc.reserva_id;
+            const valorTotalOficial = Number(respostaRpc.valor_total || valorTotalFinal);
+            const protocoloID = reservaIdOficial ? reservaIdOficial.substring(0, 8).toUpperCase() : 'REC-' + Date.now().toString().slice(-6);
+    
             // 3. CÁLCULO DA DATA LIMITE DE CANCELAMENTO
             const diasAntecedencia = Number(dadosPousadaGlobal.dias_antecedencia_cancelamento ?? 7);
             const [anoCk, mesCk, diaCk] = checkinVal.split('-');

@@ -207,11 +207,12 @@
 
             const hojeStr = new Date().toLocaleDateString('sv-SE');
 
-            // 1. Busca todas as suítes em Limpeza (Pendente) ou Em Limpeza (Em Andamento)
+  // 1. Busca todas as suítes ativas em Limpeza ou Em Limpeza (ignora soft-deleted)
             const { data: suites, error: errSuites } = await supabaseClient
                 .from('suites')
                 .select('*')
                 .eq('pousada_id', usuarioIdAtual)
+                .is('excluida_em', null)
                 .in('status', ['Limpeza', 'Em Limpeza'])
                 .order('nome');
 
@@ -361,14 +362,14 @@
             container.innerHTML = html;
         }
 
-        async function iniciarLimpezaQuarto(suiteId, nomeSuite) {
-            const { error } = await supabaseClient
-                .from('suites')
-                .update({ status: 'Em Limpeza' })
-                .eq('id', suiteId);
+ async function iniciarLimpezaQuarto(suiteId, nomeSuite) {
+            const { data: resp, error } = await supabaseClient.rpc('fn_atualizar_status_governanca', {
+                p_suite_id: suiteId,
+                p_novo_status: 'Em Limpeza'
+            });
 
-            if (error) {
-                mostrarToast("Erro", "Falha ao iniciar limpeza: " + error.message, 'erro');
+            if (error || (resp && resp.sucesso === false)) {
+                mostrarToast("Erro", "Falha ao iniciar limpeza: " + (resp?.mensagem || error?.message), 'erro');
                 return;
             }
 
@@ -377,13 +378,13 @@
         }
 
         async function pausarLimpezaQuarto(suiteId, nomeSuite) {
-            const { error } = await supabaseClient
-                .from('suites')
-                .update({ status: 'Limpeza' })
-                .eq('id', suiteId);
+            const { data: resp, error } = await supabaseClient.rpc('fn_atualizar_status_governanca', {
+                p_suite_id: suiteId,
+                p_novo_status: 'Limpeza'
+            });
 
-            if (error) {
-                mostrarToast("Erro", "Falha ao pausar limpeza: " + error.message, 'erro');
+            if (error || (resp && resp.sucesso === false)) {
+                mostrarToast("Erro", "Falha ao pausar limpeza: " + (resp?.mensagem || error?.message), 'erro');
                 return;
             }
 
@@ -394,13 +395,13 @@
         async function concluirLimpezaQuarto(suiteId, nomeSuite, temHospedeHoje) {
             const statusDestino = temHospedeHoje ? 'Ocupada' : 'Disponível';
 
-            const { error } = await supabaseClient
-                .from('suites')
-                .update({ status: statusDestino })
-                .eq('id', suiteId);
+            const { data: resp, error } = await supabaseClient.rpc('fn_atualizar_status_governanca', {
+                p_suite_id: suiteId,
+                p_novo_status: statusDestino
+            });
 
-            if (error) {
-                mostrarToast("Erro", "Falha ao liberar quarto: " + error.message, 'erro');
+            if (error || (resp && resp.sucesso === false)) {
+                mostrarToast("Erro", "Falha ao liberar quarto: " + (resp?.mensagem || error?.message), 'erro');
                 return;
             }
 
