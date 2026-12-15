@@ -118,20 +118,15 @@
                     <i class="fa-solid fa-arrow-left"></i> Painel Geral SaaS
                 </button>
             </div>
+async function carregarDashboard() {
+            await carregarPousada();
 
-            <!-- FAIXA INTELIGENTE DE STATUS DA ASSINATURA -->
-            <div id="banner-assinatura-dashboard" class="hidden mb-6 p-4 rounded-2xl shadow-xs border flex items-center justify-between gap-3 transition-all">
-                <div class="flex items-center gap-3">
-                    <span id="banner-assinatura-icone" class="text-2xl">⚠️</span>
-                    <div>
-                        <h4 id="banner-assinatura-titulo" class="text-sm font-extrabold leading-tight"></h4>
-                        <p id="banner-assinatura-sub" class="text-xs mt-0.5 font-medium"></p>
-                    </div>
-                </div>
-                <a href="tarifas.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-800 border border-slate-300 shadow-xs hover:bg-slate-50 transition shrink-0">
-                    Ver Assinatura &rarr;
-                </a>
-            </div>
+            // SE A POUSADA ESTIVER COM BLOQUEIO TOTAL, INTERROMPE O CARREGAMENTO
+            if (pousadaBloqueadaTotal && !ehSessaoMaster) {
+                return;
+            }
+
+            const [resSuites, resReservas, resPagamentos, resTarifas] = await Promise.all([
 
             <!-- AVISO DE SUÍTES PAUSADAS -->
             <div id="card-aviso-pausadas" class="hidden mb-6 bg-slate-900 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-sm text-white flex flex-col gap-1">
@@ -179,7 +174,7 @@
             </div>
 
             <!-- HUB DE NAVEGAÇÃO E FILTRO CONSOLIDADO POR SUÍTE -->
-            <div id="container-filtro-suites-topo" class="mb-6 bg-white p-4 sm:p-5 rounded-2xl shadow-2xs border border-slate-200">
+            <div id="container-filtro-suites-topo" class="mb-6-white p-4 sm:p-5 rounded-2xl shadow-2xs border border-slate-200">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3.5 pb-2.5 border-b border-slate-100">
                     <div>
                         <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
@@ -2740,11 +2735,24 @@ const container = document.getElementById('suites-container');
                 document.getElementById('edit-observacao').value = '';
                 if (linkAnexoAtual) linkAnexoAtual.classList.add('hidden');
             }
-            
-            document.getElementById('modal-edicao').classList.remove('hidden');
+  document.getElementById('modal-edicao').classList.remove('hidden');
             aplicarVisibilidadeTaxaPet();
             await verificarStatusModal();
             await recalcularValoresModalEdicao();
+
+            // BLOQUEIO DO BOTÃO SALVAR EM MODO LEITURA
+            const btnSalvarModal = document.querySelector('#form-edicao button[type="submit"]');
+            if (btnSalvarModal) {
+                if (pousadaModoLeitura && !ehSessaoMaster) {
+                    btnSalvarModal.disabled = true;
+                    btnSalvarModal.className = "w-full bg-slate-300 text-slate-500 p-3 rounded-xl font-bold cursor-not-allowed text-sm flex items-center justify-center gap-1.5";
+                    btnSalvarModal.innerHTML = '<i class="fa-solid fa-lock"></i> Salvar Bloqueado (Modo Somente Leitura)';
+                } else {
+                    btnSalvarModal.disabled = false;
+                    btnSalvarModal.className = "w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl font-bold transition text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer";
+                    btnSalvarModal.innerHTML = '<i class="fa-solid fa-check"></i> Salvar Alterações';
+                }
+            }
         }
 
         async function aoMudarSuiteModal() {
@@ -3525,7 +3533,11 @@ const container = document.getElementById('suites-container');
         function fecharModal() { document.getElementById('modal-edicao').classList.add('hidden'); }
         function fecharModalConfirmacao() { document.getElementById('modal-confirmacao').classList.add('hidden'); }
 
-        async function executarSalvamento(suiteId, status) {
+     async function executarSalvamento(suiteId, status) {
+            if (pousadaModoLeitura && !ehSessaoMaster) {
+                mostrarToast("Modo Leitura Ativo", "Não é permitido salvar dados ou criar reservas enquanto a pousada estiver em Modo Leitura.", "alerta", 5000);
+                return;
+            }
             const reservaIdEditada = document.getElementById('edit-reserva-id').value;
             const suiteIdOriginal = document.getElementById('edit-suite-id-original').value;
             const statusOriginal = document.getElementById('edit-status-original').value;
