@@ -114,19 +114,58 @@
                         <p class="text-xs text-slate-300 mt-0.5">Gerenciando a pousada: <strong id="nome-pousada-modo-master" class="text-white font-bold underline"></strong></p>
                     </div>
                 </div>
-                <button type="button" onclick="sairDoModoMaster()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl font-bold text-xs transition shadow-xs flex items-center gap-2 shrink-0 cursor-pointer">
+  <button type="button" onclick="sairDoModoMaster()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl font-bold text-xs transition shadow-xs flex items-center gap-2 shrink-0 cursor-pointer">
                     <i class="fa-solid fa-arrow-left"></i> Painel Geral SaaS
                 </button>
             </div>
-async function carregarDashboard() {
-            await carregarPousada();
 
-            // SE A POUSADA ESTIVER COM BLOQUEIO TOTAL, INTERROMPE O CARREGAMENTO
-            if (pousadaBloqueadaTotal && !ehSessaoMaster) {
-                return;
-            }
+            <!-- FAIXA EXCLUSIVA: MODO SOMENTE LEITURA -->
+            <div id="banner-modo-leitura" class="hidden mb-6 p-4 rounded-2xl shadow-sm border-2 border-amber-400 bg-amber-50 text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-200 text-amber-800 flex items-center justify-center text-lg font-black shrink-0">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs sm:text-sm font-black uppercase tracking-wide text-amber-900">Modo Somente Leitura Ativado</h4>
+                        <p class="text-xs text-amber-800 font-medium mt-0.5">O painel está liberado para consulta. A criação de reservas, alterações e checkouts estão suspensos temporariamente pela administração.</p>
+                    </div>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl border border-amber-300 shrink-0">
+                    Operação Restrita
+                </span>
+            </div>
 
-            const [resSuites, resReservas, resPagamentos, resTarifas] = await Promise.all([
+            <!-- TELA INVIOLÁVEL: BLOQUEIO TOTAL -->
+            <div id="modal-bloqueio-total" class="hidden fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+                <div class="bg-white p-7 sm:p-9 rounded-3xl max-w-md w-full shadow-2xl border-2 border-red-300 text-center space-y-4">
+                    <div class="w-16 h-16 rounded-3xl bg-red-100 text-red-600 flex items-center justify-center text-3xl mx-auto shadow-sm">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <div>
+                        <span class="px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-200">
+                            Acesso Suspenso
+                        </span>
+                        <h3 class="text-lg font-black text-slate-900 mt-2">Acesso Temporariamente Bloqueado</h3>
+                        <p class="text-xs text-slate-600 font-medium mt-1 leading-relaxed">
+                            O acesso ao painel da <strong id="bloqueio-total-pousada-nome" class="text-slate-900">pousada</strong> foi suspenso pela administração da plataforma devido a pendências na assinatura.
+                        </p>
+                    </div>
+
+                    <div class="bg-red-50 border border-red-200 p-3 rounded-2xl text-[11px] text-red-900 text-left space-y-1">
+                        <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-exclamation text-red-600"></i> O que fazer para restabelecer?</p>
+                        <p class="text-slate-600">Entre em contato com o administrador do sistema para regularização e liberação imediata do serviço.</p>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <a href="https://wa.me/5521964120231?text=Ol%C3%A1%2C%20gostaria%20de%20regularizar%20o%20acesso%20da%20minha%20pousada." target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-base"></i> Falar com o Administrador
+                        </a>
+                        <button type="button" onclick="fazerLogout()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs transition">
+                            Encerrar Sessão
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <!-- AVISO DE SUÍTES PAUSADAS -->
             <div id="card-aviso-pausadas" class="hidden mb-6 bg-slate-900 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-sm text-white flex flex-col gap-1">
@@ -1541,7 +1580,7 @@ document.querySelectorAll('nav a, header a').forEach(link => {
             `;
         }
 
-        async function carregarPousada() {
+   async function carregarPousada() {
             if (!usuarioIdAtual) return;
             const { data: pousada } = await supabaseClient
                 .from('pousadas')
@@ -1558,6 +1597,35 @@ document.querySelectorAll('nav a, header a').forEach(link => {
                 document.getElementById('titulo-menu-pousada').innerText = pousada.nome;
                 const elModoMaster = document.getElementById('nome-pousada-modo-master');
                 if (elModoMaster) elModoMaster.innerText = pousada.nome;
+                const elBloqNome = document.getElementById('bloqueio-total-pousada-nome');
+                if (elBloqNome) elBloqNome.innerText = pousada.nome;
+            }
+
+            // ATIVAÇÃO IMEDIATA DO STATUS AO CARREGAR (F5)
+            const statusAtualPousada = (pousada?.status || 'active').toLowerCase();
+            const modalBloqueio = document.getElementById('modal-bloqueio-total');
+            const bannerLeitura = document.getElementById('banner-modo-leitura');
+            const mainEl = document.querySelector('main');
+
+            if (statusAtualPousada === 'blocked') {
+                if (modalBloqueio) modalBloqueio.classList.remove('hidden');
+                if (bannerLeitura) bannerLeitura.classList.add('hidden');
+                if (mainEl) mainEl.classList.add('hidden');
+                return;
+            } else if (statusAtualPousada === 'readonly') {
+                if (modalBloqueio) modalBloqueio.classList.add('hidden');
+                if (bannerLeitura) bannerLeitura.classList.remove('hidden');
+                if (mainEl) mainEl.classList.remove('hidden');
+                
+                // Desativa botões de salvar e criar
+                document.querySelectorAll('button[type="submit"]').forEach(b => {
+                    b.disabled = true;
+                    b.classList.add('opacity-50', 'cursor-not-allowed');
+                });
+            } else {
+                if (modalBloqueio) modalBloqueio.classList.add('hidden');
+                if (bannerLeitura) bannerLeitura.classList.add('hidden');
+                if (mainEl) mainEl.classList.remove('hidden');
             }
 
             document.getElementById('link-ver-vitrine').href = `${window.location.origin}/vitrine.html?pousada_id=${usuarioIdAtual}`;
