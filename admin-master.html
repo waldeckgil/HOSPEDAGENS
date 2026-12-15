@@ -148,12 +148,77 @@
                 <input type="text" id="input-confirmar-exclusao" oninput="validarTextoExclusao()" placeholder="Digite EXCLUIR" class="w-full p-2.5 border-2 border-red-200 rounded-xl text-xs font-black text-center uppercase tracking-wider bg-slate-50 outline-none focus:border-red-600">
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-2 gap-3">
                 <button type="button" onclick="fecharModalExclusao()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
                 <button type="button" id="btn-confirmar-exclusao-exec" onclick="confirmarExecucaoExclusao()" disabled class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-red-300 cursor-not-allowed shadow-md transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-trash-can"></i> Excluir Tudo
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL ESPECÍFICO: SELEÇÃO DIRETA DE STATUS -->
+    <div id="modal-gerenciar-status" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-[9998] transition-opacity">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Nível de Acesso da Pousada</h3>
+                    <p id="status-modal-pousada-nome" class="text-xs text-blue-600 font-bold truncate"></p>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-500 mb-4 font-medium">Selecione o nível de permissão que deseja aplicar imediatamente:</p>
+
+            <div class="space-y-2.5 mb-5">
+                <!-- OPÇÃO 1: ATIVA -->
+                <button type="button" onclick="aplicarNovoStatus('active')" class="w-full p-3 rounded-2xl border-2 border-emerald-200 hover:border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 text-left transition flex items-center justify-between group cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black text-emerald-900 uppercase">1. Acesso Total (Ativa)</p>
+                            <p class="text-[11px] text-emerald-700">Sistema 100% liberado para todas as operações.</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-emerald-400 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+
+                <!-- OPÇÃO 2: SOMENTE LEITURA -->
+                <button type="button" onclick="aplicarNovoStatus('readonly')" class="w-full p-3 rounded-2xl border-2 border-amber-200 hover:border-amber-500 bg-amber-50/50 hover:bg-amber-50 text-left transition flex items-center justify-between group cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black text-amber-900 uppercase">2. Modo Somente Leitura</p>
+                            <p class="text-[11px] text-amber-700">Consulta dados e agenda. Proibido criar/editar.</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-amber-400 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+
+                <!-- OPÇÃO 3: BLOQUEIO TOTAL -->
+                <button type="button" onclick="aplicarNovoStatus('blocked')" class="w-full p-3 rounded-2xl border-2 border-red-200 hover:border-red-500 bg-red-50/50 hover:bg-red-50 text-left transition flex items-center justify-between group cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-base">
+                            <i class="fa-solid fa-ban"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black text-red-900 uppercase">3. Bloqueio Total</p>
+                            <p class="text-[11px] text-red-700">Acesso suspenso e bloqueado imediatamente.</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-red-400 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+            </div>
+
+            <button type="button" onclick="fecharModalStatus()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                Cancelar
+            </button>
         </div>
     </div>
 
@@ -927,8 +992,7 @@ let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-eme
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Acessar
                                 </button>
                                 <button onclick="renovar30Dias('${p.id}', '${p.data_vencimento}', '${p.nome.replace(/'/g, "\\'")}')" title="Confirmar Pagamento (+30 dias)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs">
-                                    <i class="fa-solid fa-plus"></i> 30d
-      <button onclick="definirStatusRapido('${p.id}', '${p.nome.replace(/'/g, "\\'")}', '${p.status || 'active'}')" title="Definir Status de Acesso: Ativa, Somente Leitura ou Bloqueada" class="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+    <button onclick="abrirModalStatus('${p.id}')" title="Alterar Status: Ativa, Somente Leitura ou Bloquear" class="bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
                                     <i class="fa-solid fa-shield-halved"></i>
                                 </button>
                                 <button onclick="abrirModalEdicao('${p.id}')" title="Ajustar Dados, Gestor ou Assinatura" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
@@ -977,45 +1041,43 @@ let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-eme
                 carregarDados();
             }
         }
-async function definirStatusRapido(id, nomePousada, statusAtual){
-            let proximoStatus = 'readonly';
-            let titulo = "Colocar em Modo Somente Leitura";
-            let msg = `Deseja colocar ${nomePousada} em MODO LEITURA? O gestor poderá ver os dados, mas não poderá criar reservas ou alterar suítes.`;
-            let cor = 'blue';
-            let icone = 'fa-eye';
-            let botaoTxt = 'Sim, Modo Leitura';
+let pousadaStatusAlvo = null;
 
-            if(statusAtual === 'readonly'){
-                proximoStatus = 'blocked';
-                titulo = "Bloqueio Total da Pousada";
-                msg = `Deseja BLOQUEAR TOTALMENTE ${nomePousada}? O acesso será suspenso imediatamente.`;
-                cor = 'red';
-                icone = 'fa-ban';
-                botaoTxt = 'Sim, Bloquear Totalmente';
-            } else if(statusAtual === 'blocked'){
-                proximoStatus = 'active';
-                titulo = "Reativar Pousada";
-                msg = `Deseja LIBERAR totalmente o acesso de ${nomePousada}? A pousada voltará a operar sem restrições.`;
-                cor = 'emerald';
-                icone = 'fa-circle-check';
-                botaoTxt = 'Sim, Liberar Acesso';
-            }
+        function abrirModalStatus(id){
+            const p = pousadasCache.find(item => item.id === id);
+            if(!p) return;
+            pousadaStatusAlvo = p;
+            document.getElementById('status-modal-pousada-nome').innerText = p.nome;
+            const modal = document.getElementById('modal-gerenciar-status');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
 
-            const confirmou = await confirmarAcao({
-                titulo,
-                mensagem: msg,
-                textoBotao: botaoTxt,
-                cor,
-                icone
-            });
+        function fecharModalStatus(){
+            const modal = document.getElementById('modal-gerenciar-status');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pousadaStatusAlvo = null;
+        }
 
-            if(!confirmou) return;
+        async function aplicarNovoStatus(novoStatus){
+            if(!pousadaStatusAlvo) return;
+            const id = pousadaStatusAlvo.id;
+            const nome = pousadaStatusAlvo.nome;
 
-            const { error } = await supabaseClient.from('pousadas').update({ status: proximoStatus }).eq('id', id);
+            fecharModalStatus();
+
+            const nomesStatus = {
+                active: 'ATIVA (ACESSO TOTAL)',
+                readonly: 'MODO SOMENTE LEITURA',
+                blocked: 'BLOQUEIO TOTAL'
+            };
+
+            const { error } = await supabaseClient.from('pousadas').update({ status: novoStatus }).eq('id', id);
             if(error){
                 mostrarToast("Erro ao atualizar status: " + error.message, "error");
             } else {
-                mostrarToast(`Status de ${nomePousada} alterado para "${proximoStatus.toUpperCase()}"!`, "success");
+                mostrarToast(`Sucesso! ${nome} agora está em: ${nomesStatus[novoStatus]}`, "success");
                 carregarDados();
             }
         }
