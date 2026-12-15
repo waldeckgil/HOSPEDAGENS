@@ -389,7 +389,7 @@
                     <input type="email" id="edit-email-admin" placeholder="gestor@email.com" class="w-full p-2.5 border rounded-xl font-bold text-xs bg-slate-50 outline-none focus:border-blue-500">
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Data Vencimento</label>
                         <input type="date" id="edit-data-vencimento" required class="w-full p-2.5 border rounded-xl font-bold text-xs bg-slate-50 outline-none focus:border-blue-500">
@@ -403,6 +403,14 @@
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nível de Acesso da Pousada</label>
+                    <select id="edit-status" class="w-full p-2.5 border rounded-xl font-bold text-xs bg-slate-50 outline-none focus:border-blue-500">
+                        <option value="active">🟢 Ativa (Acesso Total Liberado)</option>
+                        <option value="readonly">🟡 Somente Leitura (Consulta apenas, sem edições)</option>
+                        <option value="blocked">🔴 Bloqueio Total (Acesso Suspenso)</option>
+                    </select>
+                </div>
                 <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl text-[11px] text-blue-900 leading-snug">
                     💡 <strong>Como funciona o valor:</strong><br>
                     • Se deixar <strong>em branco</strong>, assume o cálculo automático por suítes ativas.<br>
@@ -850,13 +858,15 @@
                         `;
                     }
                 }
-
-                const statusHtml = p.status === 'active' 
-                    ? '<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold">ATIVA</span>'
-                    : (p.status === 'pending' 
-                        ? '<span class="bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full text-[10px] font-bold">PENDENTE</span>'
-                        : '<span class="bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-full text-[10px] font-bold">BLOQUEADA</span>');
-
+let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold">ATIVA</span>';
+                if(p.status === 'readonly'){
+                    statusHtml = '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full text-[10px] font-black" title="Pousada só pode ler, sem criar nem alterar nada">MODO LEITURA</span>';
+                } else if(p.status === 'blocked'){
+                    statusHtml = '<span class="bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-full text-[10px] font-bold">BLOQUEADA</span>';
+                } else if(p.status === 'pending'){
+                    statusHtml = '<span class="bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1 rounded-full text-[10px] font-bold">PENDENTE</span>';
+                }
+          
                 const whatsLink = p.whatsapp_contato ? `https://wa.me/55${p.whatsapp_contato.replace(/\D/g,'')}` : '#';
 
                 const badgeModalidade = p.ehPersonalizado 
@@ -918,9 +928,8 @@
                                 </button>
                                 <button onclick="renovar30Dias('${p.id}', '${p.data_vencimento}', '${p.nome.replace(/'/g, "\\'")}')" title="Confirmar Pagamento (+30 dias)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs">
                                     <i class="fa-solid fa-plus"></i> 30d
-                                </button>
-                                <button onclick="alternarStatus('${p.id}', '${p.status === 'active' ? 'blocked' : 'active'}', '${p.nome.replace(/'/g, "\\'")}')" title="${p.status === 'active' ? 'Bloquear Pousada' : 'Ativar Pousada'}" class="${p.status === 'active' ? 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border border-red-200' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white border border-emerald-200'} px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
-                                    <i class="fa-solid ${p.status === 'active' ? 'fa-ban' : 'fa-check'}"></i>
+      <button onclick="definirStatusRapido('${p.id}', '${p.nome.replace(/'/g, "\\'")}', '${p.status || 'active'}')" title="Definir Status de Acesso: Ativa, Somente Leitura ou Bloqueada" class="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                    <i class="fa-solid fa-shield-halved"></i>
                                 </button>
                                 <button onclick="abrirModalEdicao('${p.id}')" title="Ajustar Dados, Gestor ou Assinatura" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
                                     <i class="fa-solid fa-pen"></i>
@@ -968,30 +977,50 @@
                 carregarDados();
             }
         }
+async function definirStatusRapido(id, nomePousada, statusAtual){
+            let proximoStatus = 'readonly';
+            let titulo = "Colocar em Modo Somente Leitura";
+            let msg = `Deseja colocar ${nomePousada} em MODO LEITURA? O gestor poderá ver os dados, mas não poderá criar reservas ou alterar suítes.`;
+            let cor = 'blue';
+            let icone = 'fa-eye';
+            let botaoTxt = 'Sim, Modo Leitura';
 
-        async function alternarStatus(id, novoStatus, nomePousada){
-            const isAtivar = novoStatus === 'active';
+            if(statusAtual === 'readonly'){
+                proximoStatus = 'blocked';
+                titulo = "Bloqueio Total da Pousada";
+                msg = `Deseja BLOQUEAR TOTALMENTE ${nomePousada}? O acesso será suspenso imediatamente.`;
+                cor = 'red';
+                icone = 'fa-ban';
+                botaoTxt = 'Sim, Bloquear Totalmente';
+            } else if(statusAtual === 'blocked'){
+                proximoStatus = 'active';
+                titulo = "Reativar Pousada";
+                msg = `Deseja LIBERAR totalmente o acesso de ${nomePousada}? A pousada voltará a operar sem restrições.`;
+                cor = 'emerald';
+                icone = 'fa-circle-check';
+                botaoTxt = 'Sim, Liberar Acesso';
+            }
+
             const confirmou = await confirmarAcao({
-                titulo: isAtivar ? "Ativar Pousada" : "Bloquear Acesso",
-                mensagem: isAtivar 
-                    ? `Deseja liberar o acesso de ${nomePousada}? Ela voltará a operar normalmente.`
-                    : `Deseja bloquear ${nomePousada}? O gestor ficará apenas em modo leitura por inadimplência.`,
-                textoBotao: isAtivar ? "Sim, Ativar" : "Sim, Bloquear",
-                cor: isAtivar ? "emerald" : "red",
-                icone: isAtivar ? "fa-circle-check" : "fa-ban"
+                titulo,
+                mensagem: msg,
+                textoBotao: botaoTxt,
+                cor,
+                icone
             });
 
             if(!confirmou) return;
 
-            const { error } = await supabaseClient.from('pousadas').update({ status: novoStatus }).eq('id', id);
-            if(error) mostrarToast("Erro ao alterar status: " + error.message, "error");
-            else {
-                mostrarToast(`Status de ${nomePousada} atualizado com sucesso!`, "success");
+            const { error } = await supabaseClient.from('pousadas').update({ status: proximoStatus }).eq('id', id);
+            if(error){
+                mostrarToast("Erro ao atualizar status: " + error.message, "error");
+            } else {
+                mostrarToast(`Status de ${nomePousada} alterado para "${proximoStatus.toUpperCase()}"!`, "success");
                 carregarDados();
             }
         }
-
-        function abrirModalEdicao(id){
+    
+function abrirModalEdicao(id){
             const p = pousadasCache.find(item => item.id === id);
             if(!p) return;
 
@@ -1001,6 +1030,11 @@
             document.getElementById('edit-email-admin').value = p.email_admin || '';
             document.getElementById('edit-data-vencimento').value = p.data_vencimento || '';
             
+            const selectStatus = document.getElementById('edit-status');
+            if(selectStatus){
+                selectStatus.value = p.status || 'active';
+            }
+
             const inputValor = document.getElementById('edit-plano-valor');
             if(p.ehPersonalizado){
                 inputValor.value = p.plano_valor;
@@ -1029,11 +1063,13 @@
             
             const valorInputStr = document.getElementById('edit-plano-valor').value.trim();
             const plano_valor = valorInputStr !== '' ? Number(valorInputStr) : null;
+const statusSelecionado = document.getElementById('edit-status')?.value || 'active';
 
             const { error: errPousada } = await supabaseClient.from('pousadas').update({
                 email_admin: email_admin || null,
                 data_vencimento,
-                plano_valor
+                plano_valor,
+                status: statusSelecionado
             }).eq('id', id);
 
             if(errPousada) {
