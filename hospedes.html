@@ -505,20 +505,18 @@
             return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
-        async function carregarHistoricoHospedes() {
+     async function carregarHistoricoHospedes() {
             if (!usuarioIdAtual) return;
 
-            const [resReservas, resPagamentos, resSuites] = await Promise.all([
+            // Busca os clientes da carteira de hóspedes E as reservas simultaneamente
+            const [resHospedes, resReservas, resPagamentos, resSuites] = await Promise.all([
+                supabaseClient.from('hospedes').select('*').eq('pousada_id', usuarioIdAtual).order('nome', { ascending: true }),
                 supabaseClient.from('reservas').select('*').eq('pousada_id', usuarioIdAtual).order('criado_em', { ascending: false }),
                 supabaseClient.from('hospede_pagamentos').select('*').eq('pousada_id', usuarioIdAtual),
                 supabaseClient.from('suites').select('*').eq('pousada_id', usuarioIdAtual)
             ]);
 
-            if (resReservas.error) {
-                console.error("Erro reservas:", resReservas.error);
-                return;
-            }
-
+            const listaBaseHospedes = resHospedes.data || [];
             todasReservasCache = resReservas.data || [];
             const pagamentos = resPagamentos.data || [];
             const suites = resSuites.data || [];
@@ -540,7 +538,48 @@
             const dataInicio = document.getElementById('filtro-inicio').value;
             const dataFim = document.getElementById('filtro-fim').value;
 
-            let filtrados = todasReservasCache;
+   // Unifica a base de hóspedes cadastrados com as reservas existentes
+            let registrosUnificados = [];
+
+            // 1. Adiciona todos os hóspedes da carteira (incluindo os 35 que importamos)
+            listaBaseHospedes.forEach(h => {
+                const ultReserva = todasReservasCache.find(r => 
+                    (r.hospede_id === h.id) || 
+                    (h.cpf && r.cpf && r.cpf.replace(/\D/g,'') === h.cpf.replace(/\D/g,''))
+                );
+
+                registrosUnificados.push({
+                    id: ultReserva ? ultReserva.id : ('cad_' + h.id),
+                    hospede_id: h.id,
+                    hospede_nome: h.nome,
+                    cpf: h.cpf,
+                    whatsapp_hospede: ultReserva?.whatsapp_hospede || h.telefone,
+                    email: ultReserva?.email || h.email,
+                    suite_id: ultReserva?.suite_id || null,
+                    checkin: ultReserva?.checkin || null,
+                    checkout: ultReserva?.checkout || null,
+                    status: ultReserva ? ultReserva.status : 'Cadastrado',
+                    valor_total: ultReserva?.valor_total || 0,
+                    valor_sinal: ultReserva?.valor_sinal || 0,
+                    observacao: ultReserva?.observacao || '',
+                    documento_url: ultReserva?.documento_url || null,
+                    pdf_url: ultReserva?.pdf_url || null,
+                    ehApenasCadastro: !ultReserva
+                });
+            });
+
+            // 2. Adiciona reservas antigas de hóspedes que não estejam na lista base
+            todasReservasCache.forEach(r => {
+                const jaExiste = registrosUnificados.some(u => 
+                    (u.hospede_id && u.hospede_id === r.hospede_id) ||
+                    (r.cpf && u.cpf && r.cpf.replace(/\D/g,'') === u.cpf.replace(/\D/g,''))
+                );
+                if (!jaExiste) {
+                    registrosUnificados.push({ ...r, ehApenasCadastro: false });
+                }
+            });
+
+            let filtrados = registrosUnificados;
 
             if (textoBusca !== '') {
                 filtrados = filtrados.filter(r => 
@@ -559,11 +598,11 @@
                 }
             }
 
-            if (dataInicio) filtrados = filtrados.filter(r => r.checkout >= dataInicio);
-            if (dataFim) filtrados = filtrados.filter(r => r.checkin <= dataFim);
+            if (dataInicio) filtrados = filtrados.filter(r => r.checkout && r.checkout >= dataInicio);
+            if (dataFim) filtrados = filtrados.filter(r => r.checkin && r.checkin <= dataFim);
 
             const tbody = document.getElementById('tabela-hospedes-corpo');
-            document.getElementById('contador-resultados').innerText = `${filtrados.length} registro(s)`;
+            document.getElementById('contador-resultados').innerText = `${filtrados.length} cliente(s) na carteira`;
 
             if (filtrados.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-gray-500 italic">Nenhum hóspede localizado com os filtros atuais.</td></tr>`;
@@ -574,6 +613,7 @@
             tbody.innerHTML = '';
 
             filtrados.forEach(r => {
+                if (r.status === 'Cadastrado') badgeStatus = 'bg-blue-50 text-blue-700 font-bold border border-blue-200';
                 let badgeStatus = 'bg-gray-100 text-gray-800';
                 if (r.status === 'Aprovada') badgeStatus = 'bg-green-100 text-green-800 font-bold';
                 else if (r.status === 'Pendente') badgeStatus = 'bg-amber-100 text-amber-800 font-bold';
