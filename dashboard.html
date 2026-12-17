@@ -2014,34 +2014,38 @@ function atualizarRadarEKPIs() {
             const hojeStr = new Date().toLocaleDateString('sv-SE');
             let html = '';
 
-            suitesGlobaisCache.forEach(suite => {
+    suitesGlobaisCache.forEach(suite => {
                 const isAtiva = suiteFiltroDashboard === suite.id;
                 const statusSuite = suite.status || 'Disponível';
 
                 const reservasDaSuite = reservasGlobaisCache.filter(r => r.suite_id === suite.id && r.status !== 'Cancelada' && r.status !== 'Recusada' && r.status !== 'Finalizada');
                 const aprovadas = reservasDaSuite.filter(r => r.status === 'Aprovada');
                 
-                const ocupadaHoje = statusSuite === 'Ocupada' || aprovadas.some(r => r.checkin <= hojeStr && r.checkout > hojeStr);
+                // Valida se há hóspede REALMENTE na casa hoje
+                const temHospedeHoje = aprovadas.some(r => r.checkin <= hojeStr && r.checkout > hojeStr);
                 const emLimpeza = (statusSuite === 'Limpeza' || statusSuite === 'Em Limpeza');
-
+                
                 const futuras = aprovadas
                     .filter(r => r.checkin > hojeStr)
                     .sort((a, b) => a.checkin.localeCompare(b.checkin));
                 
                 const proximaReserva = futuras.length > 0 ? futuras[0] : null;
                 const diasAteProxima = proximaReserva ? calcularDiasRestantes(proximaReserva.checkin) : 999;
-                const temReservaIminente = !ocupadaHoje && !emLimpeza && proximaReserva && (diasAteProxima <= diariaMinimaPousadaCache);
 
-  const pendentesDaSuite = reservasDaSuite.filter(r => r.status === 'Pendente');
+                // Uma suíte só está "Ocupada" se houver hóspede hoje. Se a reserva for futura, ela NÃO é ocupada hoje.
+                const ocupadaHoje = !emLimpeza && (temHospedeHoje || (statusSuite === 'Ocupada' && aprovadas.length === 0));
+                const temReservaFutura = !ocupadaHoje && !emLimpeza && proximaReserva !== null;
+
+                const pendentesDaSuite = reservasDaSuite.filter(r => r.status === 'Pendente');
 
                 let estado = 'Livre';
                 if (pendentesDaSuite.length > 0) {
                     estado = 'Pendente';
-                } else if (ocupadaHoje && !emLimpeza) {
+                } else if (ocupadaHoje) {
                     estado = 'Ocupada';
                 } else if (emLimpeza) {
                     estado = statusSuite;
-                } else if (temReservaIminente) {
+                } else if (temReservaFutura) {
                     estado = 'Reserva';
                 }
 
@@ -2193,19 +2197,23 @@ function atualizarRadarEKPIs() {
             const hojeStr = new Date().toLocaleDateString('sv-SE');
             let houveAtualizacaoAutomatica = false;
 
-            for (const suite of suitesGlobaisCache) {
-                if (suite.status === 'Disponível' || suite.status === 'Reservado') {
-                    const reservasAtivasDaSuite = reservasGlobaisCache.filter(r => r.suite_id === suite.id && r.status === 'Aprovada');
-                    const reservaParaOcupar = reservasAtivasDaSuite.find(r => r.checkin && r.checkin <= hojeStr && r.checkout > hojeStr);
-                    
-                    if (reservaParaOcupar && suite.status !== 'Ocupada') {
-                        await supabaseClient.from('suites').update({ status: 'Ocupada' }).eq('id', suite.id);
-                        suite.status = 'Ocupada';
-                        houveAtualizacaoAutomatica = true;
-                    }
+    for (const suite of suitesGlobaisCache) {
+                const reservasAtivasDaSuite = reservasGlobaisCache.filter(r => r.suite_id === suite.id && r.status === 'Aprovada');
+                const temHospedeHoje = reservasAtivasDaSuite.some(r => r.checkin && r.checkin <= hojeStr && r.checkout > hojeStr);
+
+                // 1. Se tem hóspede hoje mas a suíte não está como Ocupada, atualiza para Ocupada
+                if ((suite.status === 'Disponível' || suite.status === 'Reservado') && temHospedeHoje) {
+                    await supabaseClient.from('suites').update({ status: 'Ocupada' }).eq('id', suite.id);
+                    suite.status = 'Ocupada';
+                    houveAtualizacaoAutomatica = true;
+                }
+                // 2. Se a suíte ficou gravada como 'Ocupada' por engano mas o check-in é só futuro, normaliza para Disponível
+                else if (suite.status === 'Ocupada' && !temHospedeHoje && reservasAtivasDaSuite.length > 0) {
+                    await supabaseClient.from('suites').update({ status: 'Disponível' }).eq('id', suite.id);
+                    suite.status = 'Disponível';
+                    houveAtualizacaoAutomatica = true;
                 }
             }
-
             if (houveAtualizacaoAutomatica) {
                 const { data: suitesAtualizadas } = await supabaseClient.from('suites').select('*').eq('pousada_id', usuarioIdAtual).order('nome');
                 suitesGlobaisCache = suitesAtualizadas || [];
@@ -3921,12 +3929,18 @@ let suitesParaExibir = suitesGlobaisCache;
     
             let reservaIdFinal = reservaIdEditada;
 
-            let statusDestino = status;
-            if (status === 'Checkout') statusDestino = 'Limpeza';
-            else if (status === 'Reservado' || status === 'Ocupada') statusDestino = 'Ocupada';
-            else if (status === 'Limpeza' || status === 'Em Limpeza') statusDestino = status;
-            else statusDestino = 'Disponível';
-
+let statusDestino = status;
+            const hojeDataStr = new Date().toLocaleDateString('sv-SE');
+            if (status === 'Checkout') {
+                statusDestino = 'Limpeza';
+            } else if (status === 'Reservado' || status === 'Ocupada') {
+                // Só coloca o status físico do quarto como 'Ocupada' se a entrada for HOJE ou data anterior
+                statusDestino = (checkinVal <= hojeDataStr) ? 'Ocupada' : 'Disponível';
+            } else if (status === 'Limpeza' || status === 'Em Limpeza') {
+                statusDestino = status;
+            } else {
+                statusDestino = 'Disponível';
+            }
             const { error: errSuite } = await supabaseClient.from('suites').update({ status: statusDestino }).eq('id', suiteId);
             if (errSuite) {
                 mostrarErroModal("Falha ao atualizar a suíte: " + errSuite.message);
