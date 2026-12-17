@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Exportação de Dados | SaaS de Pousadas</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Supabase JS Client v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- SheetJS (Excel .xlsx e CSV) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- jsPDF e jsPDF-AutoTable (Relatórios em PDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <!-- Topbar / Cabeçalho -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white p-2 rounded-xl">
+                    <i class="fa-solid fa-file-export text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Central de Exportação de Dados</h1>
+                    <p class="text-xs text-slate-500">Extração segura de cadastros, reservas e financeiro</p>
+                </div>
+            </div>
+
+            <!-- Identificação do Usuário -->
+            <div id="user-badge" class="flex items-center space-x-3 bg-slate-100 py-1.5 px-3 rounded-full border border-slate-200">
+                <i class="fa-solid fa-circle-user text-slate-500 text-lg"></i>
+                <div class="text-left text-xs">
+                    <span id="user-name" class="font-semibold block text-slate-700">Verificando sessão...</span>
+                    <span id="user-role" class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Aguarde...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
+        
+        <!-- Alertas -->
+        <div id="alert-box" class="hidden mb-6 p-4 rounded-xl border text-xs font-bold flex items-center justify-between transition-all">
+            <div class="flex items-center space-x-3">
+                <i id="alert-icon" class="text-base"></i>
+                <span id="alert-message"></span>
+            </div>
+            <button onclick="esconderAlerta()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Coluna de Configurações (2 colunas) -->
+            <div class="md:col-span-2 space-y-6">
+                
+                <!-- Bloco 1: Seleção da Pousada -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-hotel text-blue-600"></i> 1. Pousada Alvo da Exportação
+                    </h2>
+
+                    <!-- Seletor do Super Administrador Master -->
+                    <div id="admin-tenant-control">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Selecionar Pousada:</label>
+                        <select id="select-pousada" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-blue-600 focus:outline-none transition">
+                            <option value="">Carregando pousadas cadastradas...</option>
+                        </select>
+                        <p class="text-[11px] text-amber-600 mt-1.5 flex items-center gap-1 font-medium">
+                            <i class="fa-solid fa-shield-halved"></i> Modo Super Administrador Master: Acesso irrestrito a todas as pousadas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bloco 2: Seleção da Base de Dados -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-database text-blue-600"></i> 2. Conteúdo a Ser Exportado
+                    </h2>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-2">
+                        <label class="cursor-pointer border-2 border-blue-600 bg-blue-50/50 p-3 rounded-xl flex flex-col items-center justify-center text-center transition" id="card-tipo-tudo">
+                            <input type="radio" name="tipo_dado" value="tudo" checked class="hidden" onchange="atualizarTipoDado()">
+                            <i class="fa-solid fa-layer-group text-xl text-blue-600 mb-1.5"></i>
+                            <span class="font-extrabold text-xs text-slate-900 leading-tight">Backup Completo</span>
+                            <span class="text-[10px] text-slate-500 mt-0.5">Todas as 4 bases</span>
+                        </label>
+
+                        <label class="cursor-pointer border border-slate-200 p-3 rounded-xl flex flex-col items-center justify-center text-center transition hover:bg-slate-50" id="card-tipo-reservas">
+                            <input type="radio" name="tipo_dado" value="reservas" class="hidden" onchange="atualizarTipoDado()">
+                            <i class="fa-solid fa-calendar-check text-xl text-slate-400 mb-1.5"></i>
+                            <span class="font-extrabold text-xs text-slate-700 leading-tight">Reservas</span>
+                            <span class="text-[10px] text-slate-500 mt-0.5">Histórico completo</span>
+                        </label>
+
+                        <label class="cursor-pointer border border-slate-200 p-3 rounded-xl flex flex-col items-center justify-center text-center transition hover:bg-slate-50" id="card-tipo-hospedes">
+                            <input type="radio" name="tipo_dado" value="hospedes" class="hidden" onchange="atualizarTipoDado()">
+                            <i class="fa-solid fa-users text-xl text-slate-400 mb-1.5"></i>
+                            <span class="font-extrabold text-xs text-slate-700 leading-tight">Hóspedes</span>
+                            <span class="text-[10px] text-slate-500 mt-0.5">Contatos e CPFs</span>
+                        </label>
+
+                        <label class="cursor-pointer border border-slate-200 p-3 rounded-xl flex flex-col items-center justify-center text-center transition hover:bg-slate-50" id="card-tipo-suites">
+                            <input type="radio" name="tipo_dado" value="suites" class="hidden" onchange="atualizarTipoDado()">
+                            <i class="fa-solid fa-door-open text-xl text-slate-400 mb-1.5"></i>
+                            <span class="font-extrabold text-xs text-slate-700 leading-tight">Suítes</span>
+                            <span class="text-[10px] text-slate-500 mt-0.5">Acomodações</span>
+                        </label>
+
+                        <label class="cursor-pointer border border-slate-200 p-3 rounded-xl flex flex-col items-center justify-center text-center transition hover:bg-slate-50 col-span-2 sm:col-span-2" id="card-tipo-financeiro">
+                            <input type="radio" name="tipo_dado" value="financeiro" class="hidden" onchange="atualizarTipoDado()">
+                            <i class="fa-solid fa-receipt text-xl text-slate-400 mb-1.5"></i>
+                            <span class="font-extrabold text-xs text-slate-700 leading-tight">Histórico Financeiro</span>
+                            <span class="text-[10px] text-slate-500 mt-0.5">Pagamentos e caixa</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Bloco 3: Formato de Saída -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-file-lines text-blue-600"></i> 3. Formato do Arquivo
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="cursor-pointer border-2 border-emerald-500 bg-emerald-50/50 p-3 rounded-xl flex items-center space-x-3 transition" id="card-format-xlsx">
+                            <input type="radio" name="formato_saida" value="xlsx" checked class="hidden" onchange="atualizarFormatoVisual()">
+                            <div>
+                                <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i> Excel (.xlsx)
+                                </span>
+                                <span class="text-[10px] text-slate-500">Planilha nativa com abas</span>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer border border-slate-200 p-3 rounded-xl flex items-center space-x-3 transition hover:bg-slate-50" id="card-format-csv">
+                            <input type="radio" name="formato_saida" value="csv" class="hidden" onchange="atualizarFormatoVisual()">
+                            <div>
+                                <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-csv text-blue-600 text-sm"></i> CSV (.csv)
+                                </span>
+                                <span class="text-[10px] text-slate-500">UTF-8 / Padrão Excel BR</span>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer border border-slate-200 p-3 rounded-xl flex items-center space-x-3 transition hover:bg-slate-50" id="card-format-pdf">
+                            <input type="radio" name="formato_saida" value="pdf" class="hidden" onchange="atualizarFormatoVisual()">
+                            <div>
+                                <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-pdf text-rose-600 text-sm"></i> PDF (.pdf)
+                                </span>
+                                <span class="text-[10px] text-slate-500">Relatório para impressão</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Coluna Resumo e Execução (1 coluna) -->
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs sticky top-24">
+                    <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i> Resumo da Exportação
+                    </h3>
+
+                    <div class="space-y-3 text-xs text-slate-600 mb-6">
+                        <div class="flex justify-between">
+                            <span>Base:</span>
+                            <strong id="resumo-base" class="text-slate-800 font-extrabold">Backup Completo</strong>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Formato:</span>
+                            <strong id="resumo-formato" class="text-slate-800 font-extrabold uppercase">.XLSX</strong>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Pousada:</span>
+                            <strong id="resumo-alvo" class="text-slate-800 font-extrabold truncate max-w-[150px]">Identificando...</strong>
+                        </div>
+                    </div>
+
+                    <button id="btn-exportar" onclick="executarExportacao()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer text-xs">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Gerar e Baixar</span>
+                    </button>
+
+                    <div id="loading-spinner" class="hidden mt-4 text-center">
+                        <div class="inline-block animate-spin rounded-full h-5 w-5 border-2 border-blue-600 border-t-transparent"></div>
+                        <p class="text-[10px] text-slate-500 mt-2 font-medium">Extraindo dados do Supabase...</p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 text-[10px] text-slate-400 space-y-1">
+                        <p><i class="fa-solid fa-lock mr-1"></i> Protegido por RLS Supabase</p>
+                        <p><i class="fa-solid fa-shield-halved mr-1"></i> Conformidade LGPD ativa</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            Painel de Exportação Segura &bull; SaaS de Gestão de Pousadas
+        </div>
+    </footer>
+
+    <!-- LÓGICA DE NEGÓCIO JAVASCRIPT -->
+    <script>
+        const SUPABASE_URL = 'https://evrkniykafvydnhxycit.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_TCHdTjTVsu652onrjqjptw_RUCJaqTs';
+
+        // CLIENTE COM SESSÃO MASTER ISOLADA
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            auth: {
+                storageKey: 'supabase_master_admin_session',
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+            }
+        });
+
+        const EMAIL_MASTER_ADMIN = 'waldeckgil@gmail.com';
+
+        let todasPousadas = [];
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+
+                if (!user) {
+                    mostrarAlerta('Usuário não autenticado. Redirecionando...', 'warning');
+                    setTimeout(() => window.location.href = 'index.html', 1500);
+                    return;
+                }
+
+                if ((user.email || '').toLowerCase() !== EMAIL_MASTER_ADMIN.toLowerCase()) {
+                    mostrarAlerta('Acesso Restrito ao Super Administrador Master!', 'error');
+                    setTimeout(() => window.location.href = 'index.html', 1500);
+                    return;
+                }
+
+                document.getElementById('user-name').innerText = user.email;
+                document.getElementById('user-role').innerText = 'SUPER ADMINISTRADOR MASTER';
+                document.getElementById('user-role').className = 'text-amber-600 text-[10px] uppercase font-bold tracking-wider';
+
+                await carregarPousadas();
+            } catch (err) {
+                mostrarAlerta('Falha na inicialização: ' + err.message, 'error');
+            }
+        });
+
+        async function carregarPousadas() {
+            const selectEl = document.getElementById('select-pousada');
+            selectEl.innerHTML = '<option value="">Carregando...</option>';
+
+            const { data, error } = await supabaseClient
+                .from('pousadas')
+                .select('id, nome, status')
+                .order('nome', { ascending: true });
+
+            if (error || !data || data.length === 0) {
+                selectEl.innerHTML = '<option value="">Nenhuma pousada encontrada</option>';
+                return;
+            }
+
+            todasPousadas = data;
+            selectEl.innerHTML = '<option value="">-- Selecione uma Pousada --</option>';
+
+            data.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.innerText = `🏨 ${p.nome} [${p.status || 'Ativa'}]`;
+                selectEl.appendChild(opt);
+            });
+
+            // Verifica se veio pousada_id pela URL (vindo do admin-master.html)
+            const params = new URLSearchParams(window.location.search);
+            const pousadaUrlId = params.get('pousada_id');
+
+            if (pousadaUrlId && data.some(p => p.id === pousadaUrlId)) {
+                selectEl.value = pousadaUrlId;
+                atualizarAlvoResumo();
+            }
+
+            selectEl.addEventListener('change', atualizarAlvoResumo);
+        }
+
+        function atualizarAlvoResumo() {
+            const selectEl = document.getElementById('select-pousada');
+            const alvoNome = selectEl.options[selectEl.selectedIndex]?.text.replace(/🏨 /g, '').split(' [')[0] || 'Selecione';
+            document.getElementById('resumo-alvo').innerText = selectEl.value ? alvoNome : 'Não selecionada';
+        }
+
+        function atualizarTipoDado() {
+            const tipo = document.querySelector('input[name="tipo_dado"]:checked').value;
+            const tipos = ['tudo', 'reservas', 'hospedes', 'suites', 'financeiro'];
+            const labels = {
+                tudo: 'Backup Completo',
+                reservas: 'Reservas',
+                hospedes: 'Cadastro de Hóspedes',
+                suites: 'Suítes Cadastradas',
+                financeiro: 'Histórico Financeiro'
+            };
+
+            tipos.forEach(t => {
+                const card = document.getElementById(`card-tipo-${t}`);
+                if (!card) return;
+                const isSelected = t === tipo;
+                card.className = isSelected 
+                    ? 'cursor-pointer border-2 border-blue-600 bg-blue-50/50 p-3 rounded-xl flex flex-col items-center justify-center text-center transition'
+                    : 'cursor-pointer border border-slate-200 p-3 rounded-xl flex flex-col items-center justify-center text-center transition hover:bg-slate-50';
+                
+                const icone = card.querySelector('i');
+                if (icone) {
+                    icone.className = isSelected 
+                        ? icone.className.replace('text-slate-400', 'text-blue-600') 
+                        : icone.className.replace('text-blue-600', 'text-slate-400');
+                }
+            });
+
+            document.getElementById('resumo-base').innerText = labels[tipo] || 'Backup Completo';
+        }
+
+        function atualizarFormatoVisual() {
+            const formato = document.querySelector('input[name="formato_saida"]:checked').value;
+            document.getElementById('resumo-formato').innerText = '.' + formato.toUpperCase();
+
+            const cXlsx = document.getElementById('card-format-xlsx');
+            const cCsv = document.getElementById('card-format-csv');
+            const cPdf = document.getElementById('card-format-pdf');
+
+            cXlsx.className = formato === 'xlsx' ? 'cursor-pointer border-2 border-emerald-500 bg-emerald-50/50 p-3 rounded-xl flex items-center space-x-3 transition' : 'cursor-pointer border border-slate-200 p-3 rounded-xl flex items-center space-x-3 transition hover:bg-slate-50';
+            cCsv.className = formato === 'csv' ? 'cursor-pointer border-2 border-blue-500 bg-blue-50/50 p-3 rounded-xl flex items-center space-x-3 transition' : 'cursor-pointer border border-slate-200 p-3 rounded-xl flex items-center space-x-3 transition hover:bg-slate-50';
+            cPdf.className = formato === 'pdf' ? 'cursor-pointer border-2 border-rose-500 bg-rose-50/50 p-3 rounded-xl flex items-center space-x-3 transition' : 'cursor-pointer border border-slate-200 p-3 rounded-xl flex items-center space-x-3 transition hover:bg-slate-50';
+        }
+
+        function mostrarAlerta(msg, tipo = 'info') {
+            const box = document.getElementById('alert-box');
+            const icon = document.getElementById('alert-icon');
+            const message = document.getElementById('alert-message');
+
+            const cores = {
+                error: { bg: 'bg-rose-50 border-rose-200 text-rose-800', icone: 'fa-solid fa-circle-exclamation text-rose-600' },
+                success: { bg: 'bg-emerald-50 border-emerald-200 text-emerald-800', icone: 'fa-solid fa-circle-check text-emerald-600' },
+                warning: { bg: 'bg-amber-50 border-amber-200 text-amber-800', icone: 'fa-solid fa-triangle-exclamation text-amber-600' },
+                info: { bg: 'bg-blue-50 border-blue-200 text-blue-800', icone: 'fa-solid fa-circle-info text-blue-600' }
+            };
+            const c = cores[tipo] || cores.info;
+
+            box.className = `mb-6 p-4 rounded-xl border text-xs font-bold flex items-center justify-between transition-all ${c.bg}`;
+            icon.className = c.icone;
+            message.innerText = msg;
+            box.classList.remove('hidden');
+        }
+
+        function esconderAlerta() {
+            document.getElementById('alert-box').classList.add('hidden');
+        }
+
+        async function executarExportacao() {
+            esconderAlerta();
+
+            const selectEl = document.getElementById('select-pousada');
+            const pousadaId = selectEl.value;
+
+            if (!pousadaId) {
+                mostrarAlerta('Por favor, selecione uma pousada para exportar os dados.', 'warning');
+                return;
+            }
+
+            const pousadaObj = todasPousadas.find(p => p.id === pousadaId);
+            const nomePousada = pousadaObj ? pousadaObj.nome : 'Pousada';
+            const nomeArquivoLimpo = nomePousada.replace(/[^a-zA-Z0-9]/g, '_');
+            const dataHoje = new Date().toISOString().slice(0, 10);
+
+            const tipoDado = document.querySelector('input[name="tipo_dado"]:checked').value;
+            const formato = document.querySelector('input[name="formato_saida"]:checked').value;
+
+            const btn = document.getElementById('btn-exportar');
+            const spinner = document.getElementById('loading-spinner');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            spinner.classList.remove('hidden');
+
+            try {
+                let bases = {};
+
+                // 1. Suítes
+                if (tipoDado === 'tudo' || tipoDado === 'suites') {
+                    const { data: suData } = await supabaseClient
+                        .from('suites')
+                        .select('nome, valor_diaria, capacidade_hospedes, hospedes_inclusos, status, ativa')
+                        .eq('pousada_id', pousadaId)
+                        .is('excluida_em', null)
+                        .order('nome');
+
+                    bases.Suites = (suData || []).map(s => ({
+                        'Acomodação': s.nome || '-',
+                        'Diária Base': s.valor_diaria ? `R$ ${Number(s.valor_diaria).toFixed(2)}` : '-',
+                        'Capacidade': s.capacidade_hospedes ?? '-',
+                        'Hóspedes Inclusos': s.hospedes_inclusos ?? '-',
+                        'Status': s.status || 'Disponível',
+                        'Ativa': s.ativa ? 'Sim' : 'Não'
+                    }));
+                }
+
+                // 2. Hóspedes
+                if (tipoDado === 'tudo' || tipoDado === 'hospedes') {
+                    const { data: hoData } = await supabaseClient
+                        .from('hospedes')
+                        .select('nome, cpf, email, telefone, created_at')
+                        .eq('pousada_id', pousadaId)
+                        .order('nome');
+
+                    bases.Hospedes = (hoData || []).map(h => ({
+                        'Nome Completo': h.nome || '-',
+                        'CPF': h.cpf || '-',
+                        'E-mail': h.email || '-',
+                        'Telefone/WhatsApp': h.telefone || '-',
+                        'Data de Cadastro': h.created_at ? new Date(h.created_at).toLocaleDateString('pt-BR') : '-'
+                    }));
+                }
+
+                // 3. Reservas
+                if (tipoDado === 'tudo' || tipoDado === 'reservas') {
+                    const { data: reData } = await supabaseClient
+                        .from('reservas')
+                        .select('hospede_nome, checkin, checkout, status, valor_total, valor_sinal, origem, whatsapp_hospede, cpf, criado_em')
+                        .eq('pousada_id', pousadaId)
+                        .order('checkin', { ascending: false });
+
+                    bases.Reservas = (reData || []).map(r => ({
+                        'Hóspede': r.hospede_nome || '-',
+                        'Check-in': r.checkin ? new Date(r.checkin + 'T12:00:00').toLocaleDateString('pt-BR') : '-',
+                        'Check-out': r.checkout ? new Date(r.checkout + 'T12:00:00').toLocaleDateString('pt-BR') : '-',
+                        'Status': r.status || '-',
+                        'Valor Total': r.valor_total ? `R$ ${Number(r.valor_total).toFixed(2)}` : 'R$ 0,00',
+                        'Sinal Pago': r.valor_sinal ? `R$ ${Number(r.valor_sinal).toFixed(2)}` : 'R$ 0,00',
+                        'Canal/Origem': r.origem || 'DIRETA',
+                        'WhatsApp': r.whatsapp_hospede || '-',
+                        'CPF': r.cpf || '-',
+                        'Criado em': r.criado_em ? new Date(r.criado_em).toLocaleDateString('pt-BR') : '-'
+                    }));
+                }
+
+                // 4. Financeiro
+                if (tipoDado === 'tudo' || tipoDado === 'financeiro') {
+                    const { data: pgData } = await supabaseClient
+                        .from('hospede_pagamentos')
+                        .select('valor_pago, forma_pagamento, observacao, criado_em')
+                        .eq('pousada_id', pousadaId)
+                        .order('criado_em', { ascending: false });
+
+                    bases.Financeiro = (pgData || []).map(p => ({
+                        'Valor Pago': p.valor_pago ? `R$ ${Number(p.valor_pago).toFixed(2)}` : 'R$ 0,00',
+                        'Forma Pagamento': p.forma_pagamento || 'Outro',
+                        'Observações': p.observacao || '-',
+                        'Data Pagamento': p.criado_em ? new Date(p.criado_em).toLocaleDateString('pt-BR') : '-'
+                    }));
+                }
+
+                const totalRegistros = Object.values(bases).reduce((acc, arr) => acc + arr.length, 0);
+                if (totalRegistros === 0) {
+                    throw new Error('Nenhum dado localizado para exportação nesta pousada.');
+                }
+
+                const nomeFinalArquivo = `Dados_${nomeArquivoLimpo}_${dataHoje}`;
+
+                if (formato === 'xlsx') {
+                    gerarExcel(bases, nomeFinalArquivo);
+                } else if (formato === 'csv') {
+                    gerarCsv(bases, nomeFinalArquivo);
+                } else if (formato === 'pdf') {
+                    gerarPdf(bases, nomeFinalArquivo, nomePousada);
+                }
+
+                mostrarAlerta(`Arquivo gerado com sucesso! (${totalRegistros} registros extraídos)`, 'success');
+            } catch (err) {
+                mostrarAlerta('Erro na exportação: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                spinner.classList.add('hidden');
+            }
+        }
+
+        // Motor Excel com abas
+        function gerarExcel(bases, nomeArquivo) {
+            const workbook = XLSX.utils.book_new();
+
+            for (const [nomeAba, dados] of Object.entries(bases)) {
+                if (dados && dados.length > 0) {
+                    const worksheet = XLSX.utils.json_to_sheet(dados);
+                    const colWidths = Object.keys(dados[0]).map(key => ({
+                        wch: Math.max(key.length, ...dados.map(row => (row[key] ? row[key].toString().length : 0))) + 2
+                    }));
+                    worksheet['!cols'] = colWidths;
+                    XLSX.utils.book_append_sheet(workbook, worksheet, nomeAba);
+                }
+            }
+
+            XLSX.writeFile(workbook, `${nomeArquivo}.xlsx`);
+        }
+
+        // Motor CSV
+        function gerarCsv(bases, nomeArquivo) {
+            let dadosExportar = [];
+            for (const [nomeAba, dados] of Object.entries(bases)) {
+                if (dados && dados.length > 0) {
+                    dadosExportar = dadosExportar.concat(dados.map(item => ({ 'Base': nomeAba, ...item })));
+                }
+            }
+
+            const worksheet = XLSX.utils.json_to_sheet(dadosExportar);
+            const csvOutput = XLSX.utils.sheet_to_csv(worksheet, { FS: ';' });
+            const blob = new Blob(['\uFEFF' + csvOutput], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute('download', `${nomeArquivo}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Motor PDF
+        function gerarPdf(bases, nomeArquivo, nomePousada) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            doc.setFontSize(15);
+            doc.setTextColor(30, 58, 138);
+            doc.text(`Relatório Cadastral: ${nomePousada}`, 14, 15);
+
+            doc.setFontSize(9);
+            doc.setTextColor(100, 116, 139);
+            doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')} | Sistema SaaS de Pousadas`, 14, 21);
+
+            let posY = 26;
+
+            for (const [nomeAba, dados] of Object.entries(bases)) {
+                if (dados && dados.length > 0) {
+                    if (posY > 170) {
+                        doc.addPage();
+                        posY = 20;
+                    }
+
+                    doc.setFontSize(11);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text(`Tabela: ${nomeAba} (${dados.length} registros)`, 14, posY);
+                    posY += 4;
+
+                    const headers = [Object.keys(dados[0])];
+                    const rows = dados.map(item => Object.values(item));
+
+                    doc.autoTable({
+                        head: headers,
+                        body: rows,
+                        startY: posY,
+                        theme: 'striped',
+                        styles: { fontSize: 7, cellPadding: 1.5, overflow: 'linebreak' },
+                        headStyles: { fillColor: [30, 58, 138], textColor: 255, fontStyle: 'bold' },
+                        alternateRowStyles: { fillColor: [248, 250, 252] },
+                        margin: { left: 14, right: 14 }
+                    });
+
+                    posY = doc.lastAutoTable.finalY + 10;
+                }
+            }
+
+            doc.save(`${nomeArquivo}.pdf`);
+        }
+    </script>
+</body>
+</html>

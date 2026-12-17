@@ -1005,7 +1005,7 @@
                             <div class="text-[11px] ${p.ehPersonalizado ? 'text-purple-700' : 'text-blue-600'} font-extrabold mt-0.5">
                                 R$ ${Number(p.valorFinal).toFixed(2)}/mês
                             </div>
-                        </td>
+      </td>
                         <td class="p-4">${vencHtml}</td>
                         <td class="p-4">${statusHtml}</td>
                         <td class="p-4 text-center">
@@ -1023,6 +1023,11 @@
                                         <i class="fa-brands fa-whatsapp text-sm"></i>
                                     </button>
                                 ` : ''}
+
+                                <!-- NOVO BOTÃO: EXPORTAR DADOS DA POUSADA -->
+                                <button onclick="abrirExportacaoPousada('${p.id}')" title="Exportar Dados desta Pousada (Excel / CSV / PDF)" class="bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white border border-blue-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-file-export"></i>
+                                </button>
 
                                 <button onclick="abrirModalStatus('${p.id}')" title="Alterar Status: Ativa, Somente Leitura ou Bloquear" class="bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
                                     <i class="fa-solid fa-shield-halved"></i>
@@ -1042,6 +1047,11 @@
                 `;
             });
         }
+
+// FUNÇÃO QUE ABRE A TELA DEDICADA DE EXPORTAÇÃO
+function abrirExportacaoPousada(pousadaId) {
+    window.open(`exportar-dados.html?pousada_id=${pousadaId}`, '_blank');
+}
 
         async function renovar30Dias(id){
             const p = pousadasCache.find(item => item.id === id);
