@@ -212,8 +212,51 @@
                 </div>
             </div>
 
+   <!-- QUADRO OPERACIONAL DE ROTINA DIÁRIA (RECEPÇÃO E GOVERNANÇA) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center text-sm font-bold shrink-0">
+                        <i class="fa-solid fa-person-walking-arrow-right"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Saídas Hoje</span>
+                        <strong id="kpi-saidas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold shrink-0">
+                        <i class="fa-solid fa-plane-arrival"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Chegadas Hoje</span>
+                        <strong id="kpi-chegadas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">
+                        <i class="fa-solid fa-bed"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Ocupadas Agora</span>
+                        <strong id="kpi-ocupadas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center text-sm font-bold shrink-0">
+                        <i class="fa-solid fa-broom"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Em Governança</span>
+                        <strong id="kpi-limpeza-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                    </div>
+                </div>
+            </div>
+
             <!-- HUB DE NAVEGAÇÃO E FILTRO CONSOLIDADO POR SUÍTE -->
-            <div id="container-filtro-suites-topo" class="mb-6-white p-4 sm:p-5 rounded-2xl shadow-2xs border border-slate-200">
+            <div id="container-filtro-suites-topo" class="mb-6 bg-white p-4 sm:p-5 rounded-2xl shadow-2xs border border-slate-200">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3.5 pb-2.5 border-b border-slate-100">
                     <div>
                         <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
@@ -221,7 +264,7 @@
                         </h3>
                         <p class="text-[11px] text-slate-500 mt-0.5">Selecione uma acomodação para focar a visualização ou navegue livremente.</p>
                     </div>
-  <button id="btn-ver-todas-suites-dash" onclick="alternarVerTodasSuites()" class="text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                    <button id="btn-ver-todas-suites-dash" onclick="alternarVerTodasSuites()" class="text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-border-all"></i> Ver Todas as Suítes
                     </button>
                 </div>
@@ -923,8 +966,7 @@
         } else {
             supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         }
-
-        let usuarioIdAtual = null;
+let usuarioIdAtual = null;
         let cargoUsuarioAtual = 'dono';
         let permissoesUsuarioAtual = {};
         let usuarioSessaoRealId = null;
@@ -938,6 +980,9 @@
         let camposLimposParaNovaReserva = false;
         let pousadaAceitaPetCache = false;
         let comunicadoAtualExibidoId = null;
+        let pousadaModoLeitura = false;
+        let ehSessaoMaster = false;
+        let reservaIdParaRecusar = null;
 
         const PALETA_SUITES = [
             { nome: 'indigo', border: 'border-indigo-300', borderHover: 'hover:border-indigo-500', borderActive: 'border-indigo-600', bgLight: 'bg-indigo-50/60', bgActive: 'bg-indigo-100', iconBg: 'bg-indigo-100', iconText: 'text-indigo-700', badgeBg: 'bg-indigo-600', textGroupHover: 'group-hover:text-indigo-700', barBg: 'bg-indigo-500' },
@@ -1131,9 +1176,10 @@ let suiteFiltroDashboard = null;
                 window.location.href = 'index.html';
                 return;
             }
-            usuarioSessaoRealId = session.user.id;
+        usuarioSessaoRealId = session.user.id;
             const emailLogado = (session.user.email || '').toLowerCase();
             const isMaster = (emailLogado === EMAIL_MASTER_ADMIN.toLowerCase());
+            ehSessaoMaster = isMaster;
             const params = new URLSearchParams(window.location.search);
             const pousadaIdParam = params.get('pousada_id');
 
@@ -1600,13 +1646,13 @@ document.querySelectorAll('nav a, header a').forEach(link => {
                 const elBloqNome = document.getElementById('bloqueio-total-pousada-nome');
                 if (elBloqNome) elBloqNome.innerText = pousada.nome;
             }
-
-            // ATIVAÇÃO IMEDIATA DO STATUS AO CARREGAR (F5)
+// ATIVAÇÃO IMEDIATA DO STATUS AO CARREGAR (F5)
             const statusAtualPousada = (pousada?.status || 'active').toLowerCase();
+            pousadaModoLeitura = (statusAtualPousada === 'readonly');
             const modalBloqueio = document.getElementById('modal-bloqueio-total');
             const bannerLeitura = document.getElementById('banner-modo-leitura');
             const mainEl = document.querySelector('main');
-
+   
             if (statusAtualPousada === 'blocked') {
                 if (modalBloqueio) modalBloqueio.classList.remove('hidden');
                 if (bannerLeitura) bannerLeitura.classList.add('hidden');
@@ -1801,12 +1847,28 @@ async function verificarReservasPendentesDashboard() {
             document.getElementById('modal-comunicado-sistema')?.classList.add('hidden');
         }
 
-        function atualizarRadarEKPIs() {
+function atualizarRadarEKPIs() {
             const hojeStr = new Date().toLocaleDateString('sv-SE');
             const [anoAtual, mesAtual] = hojeStr.split('-');
 
             const aprovadas = reservasGlobaisCache.filter(r => r.status === 'Aprovada');
             const reservasDoMes = aprovadas.filter(r => r.checkin && r.checkin.startsWith(`${anoAtual}-${mesAtual}`));
+
+            // CÁLCULO DOS CARDS OPERACIONAIS DIÁRIOS
+            const chegadasHoje = aprovadas.filter(r => r.checkin === hojeStr).length;
+            const saidasHoje = reservasGlobaisCache.filter(r => (r.status === 'Aprovada' || r.status === 'Ocupada') && r.checkout === hojeStr).length;
+            const ocupadasAgora = suitesGlobaisCache.filter(s => s.status === 'Ocupada').length;
+            const emLimpezaAgora = suitesGlobaisCache.filter(s => s.status === 'Limpeza' || s.status === 'Em Limpeza').length;
+
+            const elChegadas = document.getElementById('kpi-chegadas-hoje');
+            const elSaidas = document.getElementById('kpi-saidas-hoje');
+            const elOcupadas = document.getElementById('kpi-ocupadas-hoje');
+            const elLimpeza = document.getElementById('kpi-limpeza-hoje');
+
+            if (elChegadas) elChegadas.innerText = chegadasHoje;
+            if (elSaidas) elSaidas.innerText = saidasHoje;
+            if (elOcupadas) elOcupadas.innerText = ocupadasAgora;
+            if (elLimpeza) elLimpeza.innerText = emLimpezaAgora;
 
             const kpiContainer = document.getElementById('kpi-mes-container');
             const kpiTexto = document.getElementById('kpi-texto-mes');
@@ -1836,7 +1898,6 @@ async function verificarReservasPendentesDashboard() {
                 : (diasProxima === 1 ? `Chegada Amanhã: ${proxima.hospede_nome || 'Hóspede'}` : `Chegada em ${diasProxima} dias: ${proxima.hospede_nome || 'Hóspede'}`);
             radarSubtitulo.innerText = `Destino: ${suiteObj?.nome || 'Suíte'} (${formatarDataSimples(proxima.checkin)} a ${formatarDataSimples(proxima.checkout)})`;
         }
-
         function alternarExpandirCard(btnElement) {
             const card = btnElement.closest('.card-suite');
             const detalhes = card.querySelector('.card-detalhes');
