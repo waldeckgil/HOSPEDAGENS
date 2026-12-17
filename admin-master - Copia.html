@@ -148,12 +148,77 @@
                 <input type="text" id="input-confirmar-exclusao" oninput="validarTextoExclusao()" placeholder="Digite EXCLUIR" class="w-full p-2.5 border-2 border-red-200 rounded-xl text-xs font-black text-center uppercase tracking-wider bg-slate-50 outline-none focus:border-red-600">
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-2 gap-3">
                 <button type="button" onclick="fecharModalExclusao()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
                 <button type="button" id="btn-confirmar-exclusao-exec" onclick="confirmarExecucaoExclusao()" disabled class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-red-300 cursor-not-allowed shadow-md transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-trash-can"></i> Excluir Tudo
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL ESPECÍFICO: SELEÇÃO DIRETA DE STATUS -->
+    <div id="modal-gerenciar-status" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-[9998] transition-opacity">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Nível de Acesso da Pousada</h3>
+                    <p id="status-modal-pousada-nome" class="text-xs text-blue-600 font-bold truncate"></p>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-500 mb-4 font-medium">Selecione o nível de permissão que deseja aplicar imediatamente:</p>
+
+            <div class="space-y-2.5 mb-5">
+                <!-- OPÇÃO 1: ATIVA -->
+                <button type="button" onclick="aplicarNovoStatus('active')" class="w-full p-3 rounded-2xl border-2 border-emerald-200 hover:border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 text-left transition flex items-center justify-between group cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black text-emerald-900 uppercase">1. Acesso Total (Ativa)</p>
+                            <p class="text-[11px] text-emerald-700">Sistema 100% liberado para todas as operações.</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-emerald-400 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+
+                <!-- OPÇÃO 2: SOMENTE LEITURA -->
+                <button type="button" onclick="aplicarNovoStatus('readonly')" class="w-full p-3 rounded-2xl border-2 border-amber-200 hover:border-amber-500 bg-amber-50/50 hover:bg-amber-50 text-left transition flex items-center justify-between group cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black text-amber-900 uppercase">2. Modo Somente Leitura</p>
+                            <p class="text-[11px] text-amber-700">Consulta dados e agenda. Proibido criar/editar.</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-amber-400 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+
+                <!-- OPÇÃO 3: BLOQUEIO TOTAL -->
+                <button type="button" onclick="aplicarNovoStatus('blocked')" class="w-full p-3 rounded-2xl border-2 border-red-200 hover:border-red-500 bg-red-50/50 hover:bg-red-50 text-left transition flex items-center justify-between group cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-base">
+                            <i class="fa-solid fa-ban"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black text-red-900 uppercase">3. Bloqueio Total</p>
+                            <p class="text-[11px] text-red-700">Acesso suspenso e bloqueado imediatamente.</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-red-400 group-hover:translate-x-1 transition text-xs"></i>
+                </button>
+            </div>
+
+            <button type="button" onclick="fecharModalStatus()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                Cancelar
+            </button>
         </div>
     </div>
 
@@ -389,7 +454,7 @@
                     <input type="email" id="edit-email-admin" placeholder="gestor@email.com" class="w-full p-2.5 border rounded-xl font-bold text-xs bg-slate-50 outline-none focus:border-blue-500">
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Data Vencimento</label>
                         <input type="date" id="edit-data-vencimento" required class="w-full p-2.5 border rounded-xl font-bold text-xs bg-slate-50 outline-none focus:border-blue-500">
@@ -403,6 +468,14 @@
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nível de Acesso da Pousada</label>
+                    <select id="edit-status" class="w-full p-2.5 border rounded-xl font-bold text-xs bg-slate-50 outline-none focus:border-blue-500">
+                        <option value="active">🟢 Ativa (Acesso Total Liberado)</option>
+                        <option value="readonly">🟡 Somente Leitura (Consulta apenas, sem edições)</option>
+                        <option value="blocked">🔴 Bloqueio Total (Acesso Suspenso)</option>
+                    </select>
+                </div>
                 <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl text-[11px] text-blue-900 leading-snug">
                     💡 <strong>Como funciona o valor:</strong><br>
                     • Se deixar <strong>em branco</strong>, assume o cálculo automático por suítes ativas.<br>
@@ -850,13 +923,15 @@
                         `;
                     }
                 }
-
-                const statusHtml = p.status === 'active' 
-                    ? '<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold">ATIVA</span>'
-                    : (p.status === 'pending' 
-                        ? '<span class="bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full text-[10px] font-bold">PENDENTE</span>'
-                        : '<span class="bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-full text-[10px] font-bold">BLOQUEADA</span>');
-
+let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold">ATIVA</span>';
+                if(p.status === 'readonly'){
+                    statusHtml = '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full text-[10px] font-black" title="Pousada só pode ler, sem criar nem alterar nada">MODO LEITURA</span>';
+                } else if(p.status === 'blocked'){
+                    statusHtml = '<span class="bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-full text-[10px] font-bold">BLOQUEADA</span>';
+                } else if(p.status === 'pending'){
+                    statusHtml = '<span class="bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1 rounded-full text-[10px] font-bold">PENDENTE</span>';
+                }
+          
                 const whatsLink = p.whatsapp_contato ? `https://wa.me/55${p.whatsapp_contato.replace(/\D/g,'')}` : '#';
 
                 const badgeModalidade = p.ehPersonalizado 
@@ -917,10 +992,8 @@
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Acessar
                                 </button>
                                 <button onclick="renovar30Dias('${p.id}', '${p.data_vencimento}', '${p.nome.replace(/'/g, "\\'")}')" title="Confirmar Pagamento (+30 dias)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs">
-                                    <i class="fa-solid fa-plus"></i> 30d
-                                </button>
-                                <button onclick="alternarStatus('${p.id}', '${p.status === 'active' ? 'blocked' : 'active'}', '${p.nome.replace(/'/g, "\\'")}')" title="${p.status === 'active' ? 'Bloquear Pousada' : 'Ativar Pousada'}" class="${p.status === 'active' ? 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border border-red-200' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white border border-emerald-200'} px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
-                                    <i class="fa-solid ${p.status === 'active' ? 'fa-ban' : 'fa-check'}"></i>
+    <button onclick="abrirModalStatus('${p.id}')" title="Alterar Status: Ativa, Somente Leitura ou Bloquear" class="bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-shield-halved"></i>
                                 </button>
                                 <button onclick="abrirModalEdicao('${p.id}')" title="Ajustar Dados, Gestor ou Assinatura" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
                                     <i class="fa-solid fa-pen"></i>
@@ -968,30 +1041,48 @@
                 carregarDados();
             }
         }
+let pousadaStatusAlvo = null;
 
-        async function alternarStatus(id, novoStatus, nomePousada){
-            const isAtivar = novoStatus === 'active';
-            const confirmou = await confirmarAcao({
-                titulo: isAtivar ? "Ativar Pousada" : "Bloquear Acesso",
-                mensagem: isAtivar 
-                    ? `Deseja liberar o acesso de ${nomePousada}? Ela voltará a operar normalmente.`
-                    : `Deseja bloquear ${nomePousada}? O gestor ficará apenas em modo leitura por inadimplência.`,
-                textoBotao: isAtivar ? "Sim, Ativar" : "Sim, Bloquear",
-                cor: isAtivar ? "emerald" : "red",
-                icone: isAtivar ? "fa-circle-check" : "fa-ban"
-            });
+        function abrirModalStatus(id){
+            const p = pousadasCache.find(item => item.id === id);
+            if(!p) return;
+            pousadaStatusAlvo = p;
+            document.getElementById('status-modal-pousada-nome').innerText = p.nome;
+            const modal = document.getElementById('modal-gerenciar-status');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
 
-            if(!confirmou) return;
+        function fecharModalStatus(){
+            const modal = document.getElementById('modal-gerenciar-status');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pousadaStatusAlvo = null;
+        }
+
+        async function aplicarNovoStatus(novoStatus){
+            if(!pousadaStatusAlvo) return;
+            const id = pousadaStatusAlvo.id;
+            const nome = pousadaStatusAlvo.nome;
+
+            fecharModalStatus();
+
+            const nomesStatus = {
+                active: 'ATIVA (ACESSO TOTAL)',
+                readonly: 'MODO SOMENTE LEITURA',
+                blocked: 'BLOQUEIO TOTAL'
+            };
 
             const { error } = await supabaseClient.from('pousadas').update({ status: novoStatus }).eq('id', id);
-            if(error) mostrarToast("Erro ao alterar status: " + error.message, "error");
-            else {
-                mostrarToast(`Status de ${nomePousada} atualizado com sucesso!`, "success");
+            if(error){
+                mostrarToast("Erro ao atualizar status: " + error.message, "error");
+            } else {
+                mostrarToast(`Sucesso! ${nome} agora está em: ${nomesStatus[novoStatus]}`, "success");
                 carregarDados();
             }
         }
-
-        function abrirModalEdicao(id){
+    
+function abrirModalEdicao(id){
             const p = pousadasCache.find(item => item.id === id);
             if(!p) return;
 
@@ -1001,6 +1092,11 @@
             document.getElementById('edit-email-admin').value = p.email_admin || '';
             document.getElementById('edit-data-vencimento').value = p.data_vencimento || '';
             
+            const selectStatus = document.getElementById('edit-status');
+            if(selectStatus){
+                selectStatus.value = p.status || 'active';
+            }
+
             const inputValor = document.getElementById('edit-plano-valor');
             if(p.ehPersonalizado){
                 inputValor.value = p.plano_valor;
@@ -1029,11 +1125,13 @@
             
             const valorInputStr = document.getElementById('edit-plano-valor').value.trim();
             const plano_valor = valorInputStr !== '' ? Number(valorInputStr) : null;
+const statusSelecionado = document.getElementById('edit-status')?.value || 'active';
 
             const { error: errPousada } = await supabaseClient.from('pousadas').update({
                 email_admin: email_admin || null,
                 data_vencimento,
-                plano_valor
+                plano_valor,
+                status: statusSelecionado
             }).eq('id', id);
 
             if(errPousada) {

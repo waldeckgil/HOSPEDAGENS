@@ -148,7 +148,7 @@
                 <input type="text" id="input-confirmar-exclusao" oninput="validarTextoExclusao()" placeholder="Digite EXCLUIR" class="w-full p-2.5 border-2 border-red-200 rounded-xl text-xs font-black text-center uppercase tracking-wider bg-slate-50 outline-none focus:border-red-600">
             </div>
 
-  <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3">
                 <button type="button" onclick="fecharModalExclusao()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
                 <button type="button" id="btn-confirmar-exclusao-exec" onclick="confirmarExecucaoExclusao()" disabled class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-red-300 cursor-not-allowed shadow-md transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-trash-can"></i> Excluir Tudo
@@ -270,7 +270,7 @@
                 <h2 class="text-xl font-extrabold text-slate-900">Gestão de Assinantes & Planos</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Audite o volume de suítes, acesse painéis de pousadas e gerencie vencimentos.</p>
             </div>
-            <button onclick="carregarDados()" class="bg-slate-900 hover:bg-black text-white px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm">
+            <button onclick="carregarDados()" class="bg-slate-900 hover:bg-black text-white px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm cursor-pointer">
                 <i class="fa-solid fa-rotate"></i> Atualizar Dados
             </button>
         </header>
@@ -313,7 +313,7 @@
                     <label class="text-xs font-bold text-slate-600">Avisar com:</label>
                     <input type="number" id="input-dias-aviso" value="5" min="1" max="30" class="w-16 p-2 border rounded-xl text-xs font-extrabold text-center bg-slate-50">
                     <span class="text-xs font-bold text-slate-600">dias antes</span>
-                    <button onclick="salvarDiasAviso()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition shadow-xs">
+                    <button onclick="salvarDiasAviso()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer">
                         Salvar
                     </button>
                 </div>
@@ -351,7 +351,7 @@
                 </div>
             </div>
 
-            <!-- SEÇÃO DE COMUNICADOS & BROADCAST (NOVA) -->
+            <!-- SEÇÃO DE COMUNICADOS & BROADCAST -->
             <div id="sec-comunicados" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-6">
                 <div class="border-b border-slate-100 pb-4">
                     <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
@@ -383,7 +383,6 @@
                             <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Destinatário</label>
                             <select id="aviso-input-destinatario" class="w-full p-2.5 border rounded-xl text-xs font-bold bg-white outline-none focus:border-blue-500">
                                 <option value="">🌐 Todas as Pousadas (Broadcast Global)</option>
-                                <!-- Injetado via JS com lista de pousadas -->
                             </select>
                         </div>
                         <div class="sm:col-span-2">
@@ -418,10 +417,10 @@
                         <p class="text-xs text-slate-500 mt-0.5">As pousadas sem valor fixo manual assumirão estes valores automaticamente baseados nas suítes ativas.</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="adicionarFaixa()" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                        <button onclick="adicionarFaixa()" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer">
                             <i class="fa-solid fa-plus text-emerald-600"></i> Nova Faixa
                         </button>
-                        <button onclick="salvarFaixasPreco()" type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5">
+                        <button onclick="salvarFaixasPreco()" type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-floppy-disk"></i> Salvar Tabela de Preços
                         </button>
                     </div>
@@ -454,7 +453,7 @@
                     <input type="email" id="edit-email-admin" placeholder="gestor@email.com" class="w-full p-2.5 border rounded-xl font-bold text-xs bg-slate-50 outline-none focus:border-blue-500">
                 </div>
 
-  <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Data Vencimento</label>
                         <input type="date" id="edit-data-vencimento" required class="w-full p-2.5 border rounded-xl font-bold text-xs bg-slate-50 outline-none focus:border-blue-500">
@@ -483,8 +482,8 @@
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="fecharModalEdicao()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
-                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md">Salvar Alterações</button>
+                    <button type="button" onclick="fecharModalEdicao()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md cursor-pointer">Salvar Alterações</button>
                 </div>
             </form>
         </div>
@@ -666,7 +665,7 @@
                         <div class="flex justify-between items-center mb-2">
                             <span class="text-[10px] font-extrabold uppercase bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-700">Faixa ${idx+1}</span>
                             ${podeExcluir ? `
-                                <button onclick="removerFaixa(${idx})" type="button" title="Excluir Faixa ${idx+1}" class="text-slate-400 hover:text-red-600 text-xs p-1 transition">
+                                <button onclick="removerFaixa(${idx})" type="button" title="Excluir Faixa ${idx+1}" class="text-slate-400 hover:text-red-600 text-xs p-1 transition cursor-pointer">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             ` : ''}
@@ -780,11 +779,12 @@
                 if(uData) usuarios = uData;
             } catch(e){}
 
-     // Busca apenas suítes não excluídas (Soft Delete ativo)
+            // Busca apenas suítes não excluídas (Soft Delete ativo)
             const { data: suites } = await supabaseClient
                 .from('suites')
                 .select('pousada_id, ativa')
                 .is('excluida_em', null);
+                
             const hoje = new Date(); hoje.setHours(0,0,0,0);
             pousadasCache = pousadas.map(p => {
                 const totalSuitesAtivas = suites ? suites.filter(s => s.pousada_id === p.id && s.ativa).length : 0;
@@ -818,9 +818,7 @@
                 };
             });
 
-            // Atualiza o select de destinatários de comunicados
             atualizarSelectDestinatariosComunicados();
-
             atualizarKPIs();
             renderizarTabela(pousadasCache);
         }
@@ -848,10 +846,33 @@
             document.getElementById('kpi-mrr').innerText = 'R$ ' + mrr.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
         }
 
-        function acessarComoMaster(pousadaId, nomePousada) {
+        function acessarComoMaster(pousadaId) {
+            const p = pousadasCache.find(item => item.id === pousadaId);
+            const nomePousada = p ? p.nome : '';
             sessionStorage.setItem('master_pousada_ativa', pousadaId);
             sessionStorage.setItem('master_pousada_nome', nomePousada);
             window.open(`dashboard.html?pousada_id=${pousadaId}`, '_blank');
+        }
+
+        function enviarCobrancaWhatsApp(id){
+            const p = pousadasCache.find(item => item.id === id);
+            if(!p || !p.whatsapp_contato) return;
+            const num = p.whatsapp_contato.replace(/\D/g, '');
+            const dVencStr = p.data_vencimento ? new Date(p.data_vencimento + 'T12:00:00').toLocaleDateString('pt-BR') : 'a definir';
+            const valorStr = Number(p.valorFinal).toFixed(2);
+            
+            let saudacao = `Olá${p.nomeGestor ? ', ' + p.nomeGestor : ''}! Tudo bem?`;
+            let texto = `${saudacao}\nPassando para lembrar sobre a mensalidade do sistema da pousada *${p.nome}*.\n`;
+            
+            if(p.diffDias !== null && p.diffDias < 0){
+                texto += `Constatamos que o vencimento foi em *${dVencStr}* (${Math.abs(p.diffDias)} dias em atraso).\n`;
+            } else {
+                texto += `Vencimento: *${dVencStr}*.\n`;
+            }
+            texto += `Valor da mensalidade: *R$ ${valorStr}*.\n\nQualquer dúvida sobre a renovação, estamos à disposição!`;
+            
+            const url = `https://wa.me/55${num}?text=${encodeURIComponent(texto)}`;
+            window.open(url, '_blank');
         }
 
         function renderizarTabela(lista){
@@ -923,7 +944,8 @@
                         `;
                     }
                 }
-let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold">ATIVA</span>';
+
+                let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-bold">ATIVA</span>';
                 if(p.status === 'readonly'){
                     statusHtml = '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full text-[10px] font-black" title="Pousada só pode ler, sem criar nem alterar nada">MODO LEITURA</span>';
                 } else if(p.status === 'blocked'){
@@ -988,20 +1010,30 @@ let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-eme
                         <td class="p-4">${statusHtml}</td>
                         <td class="p-4 text-center">
                             <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
-                                <button onclick="acessarComoMaster('${p.id}', '${p.nome.replace(/'/g, "\\'")}')" title="Acessar painel desta pousada como Master" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer">
+                                <button onclick="acessarComoMaster('${p.id}')" title="Acessar painel desta pousada como Master" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Acessar
                                 </button>
-                                <button onclick="renovar30Dias('${p.id}', '${p.data_vencimento}', '${p.nome.replace(/'/g, "\\'")}')" title="Confirmar Pagamento (+30 dias)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs">
-    <button onclick="abrirModalStatus('${p.id}')" title="Alterar Status: Ativa, Somente Leitura ou Bloquear" class="bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                                
+                                <button onclick="renovar30Dias('${p.id}')" title="Confirmar Pagamento (+30 dias)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                </button>
+
+                                ${p.whatsapp_contato ? `
+                                    <button onclick="enviarCobrancaWhatsApp('${p.id}')" title="Enviar Mensagem de Cobrança / Lembrete no WhatsApp" class="bg-emerald-50 hover:bg-emerald-600 text-emerald-600 hover:text-white border border-emerald-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                    </button>
+                                ` : ''}
+
+                                <button onclick="abrirModalStatus('${p.id}')" title="Alterar Status: Ativa, Somente Leitura ou Bloquear" class="bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
                                     <i class="fa-solid fa-shield-halved"></i>
                                 </button>
-                                <button onclick="abrirModalEdicao('${p.id}')" title="Ajustar Dados, Gestor ou Assinatura" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
+                                <button onclick="abrirModalEdicao('${p.id}')" title="Ajustar Dados, Gestor ou Assinatura" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
-                                <button onclick="abrirModalReset('${p.id}')" title="Reset Operacional: Zerar Reservas e Liberar Suítes (Modo Teste)" class="bg-amber-50 hover:bg-amber-600 text-amber-600 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
+                                <button onclick="abrirModalReset('${p.id}')" title="Reset Operacional: Zerar Reservas e Liberar Suítes (Modo Teste)" class="bg-amber-50 hover:bg-amber-600 text-amber-600 hover:text-white border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
                                     <i class="fa-solid fa-broom"></i>
                                 </button>
-                                <button onclick="abrirModalExclusao('${p.id}')" title="Excluir Pousada e Dados Definitivamente" class="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
+                                <button onclick="abrirModalExclusao('${p.id}')" title="Excluir Pousada e Dados Definitivamente" class="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
@@ -1011,7 +1043,13 @@ let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-eme
             });
         }
 
-        async function renovar30Dias(id, vencimentoAtual, nomePousada){
+        async function renovar30Dias(id){
+            const p = pousadasCache.find(item => item.id === id);
+            if(!p) return;
+
+            const vencimentoAtual = p.data_vencimento;
+            const nomePousada = p.nome;
+
             let novaData = new Date();
             if(vencimentoAtual){
                 const dAtual = new Date(vencimentoAtual + 'T12:00:00');
@@ -1041,7 +1079,8 @@ let statusHtml = '<span class="bg-emerald-100 text-emerald-700 border border-eme
                 carregarDados();
             }
         }
-let pousadaStatusAlvo = null;
+
+        let pousadaStatusAlvo = null;
 
         function abrirModalStatus(id){
             const p = pousadasCache.find(item => item.id === id);
@@ -1082,7 +1121,7 @@ let pousadaStatusAlvo = null;
             }
         }
     
-function abrirModalEdicao(id){
+        function abrirModalEdicao(id){
             const p = pousadasCache.find(item => item.id === id);
             if(!p) return;
 
@@ -1125,7 +1164,7 @@ function abrirModalEdicao(id){
             
             const valorInputStr = document.getElementById('edit-plano-valor').value.trim();
             const plano_valor = valorInputStr !== '' ? Number(valorInputStr) : null;
-const statusSelecionado = document.getElementById('edit-status')?.value || 'active';
+            const statusSelecionado = document.getElementById('edit-status')?.value || 'active';
 
             const { error: errPousada } = await supabaseClient.from('pousadas').update({
                 email_admin: email_admin || null,
@@ -1139,9 +1178,8 @@ const statusSelecionado = document.getElementById('edit-status')?.value || 'acti
                 return;
             }
 
-  if(nome_gestor){
+            if(nome_gestor){
                 try {
-                    // Localiza estritamente o gestor 'dono' para não sobrescrever recepcionistas e camareiras
                     const { data: existU } = await supabaseClient
                         .from('usuarios')
                         .select('id')
@@ -1289,7 +1327,7 @@ const statusSelecionado = document.getElementById('edit-status')?.value || 'acti
         }
 
         // =========================================================================
-        // GESTÃO DE COMUNICADOS & BROADCAST (NOVO)
+        // GESTÃO DE COMUNICADOS & BROADCAST
         // =========================================================================
         async function carregarComunicados(){
             try {
@@ -1344,10 +1382,10 @@ const statusSelecionado = document.getElementById('edit-status')?.value || 'acti
                             <p class="text-[11px] text-slate-600 leading-snug">${a.mensagem}</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="alternarStatusComunicado('${a.id}', ${a.ativo})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 border ${a.ativo ? 'bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border-amber-200' : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border-emerald-200'}">
+                            <button onclick="alternarStatusComunicado('${a.id}', ${a.ativo})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 border ${a.ativo ? 'bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border-amber-200' : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border-emerald-200'} cursor-pointer">
                                 <i class="fa-solid ${a.ativo ? 'fa-pause' : 'fa-play'}"></i> ${a.ativo ? 'Pausar' : 'Ativar'}
                             </button>
-                            <button onclick="excluirComunicado('${a.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 transition">
+                            <button onclick="excluirComunicado('${a.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 transition cursor-pointer">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -1435,7 +1473,8 @@ const statusSelecionado = document.getElementById('edit-status')?.value || 'acti
             );
             renderizarTabela(filtradas);
         }
-async function fazerLogout(){
+
+        async function fazerLogout(){
             sessionStorage.removeItem('master_pousada_ativa');
             sessionStorage.removeItem('master_pousada_nome');
             localStorage.removeItem('supabase_master_admin_session');
