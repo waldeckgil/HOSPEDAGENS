@@ -70,13 +70,17 @@
 
                     <!-- Cabeçalho -->
                     <div class="flex flex-col items-center justify-center mb-5 gap-1.5 text-center">
-                        <div class="flex items-center justify-center gap-2 flex-wrap">
-                            <span id="badge-usuario-logado" class="text-xs font-bold text-slate-800 bg-white px-3 py-1 rounded-full border border-slate-300 flex items-center gap-1.5 shadow-2xs">
-                                <i class="fa-solid fa-user text-blue-600"></i>
-                                <strong id="texto-nome-usuario">Carregando...</strong>
-                            </span>
-                            <span id="nomePousadaLogada" class="text-xs sm:text-sm font-bold text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full uppercase tracking-wider">Carregando dados...</span>
-                        </div>
+                      <div class="flex items-center justify-center gap-2 flex-wrap">
+                        <span id="badge-usuario-logado" class="text-xs font-bold text-slate-800 bg-white px-3 py-1 rounded-full border border-slate-300 flex items-center gap-1.5 shadow-2xs">
+                            <i class="fa-solid fa-user text-blue-600"></i>
+                            <strong id="texto-nome-usuario">Carregando...</strong>
+                        </span>
+                        <span id="nomePousadaCentral" class="text-xs sm:text-sm font-bold text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full uppercase tracking-wider">Carregando dados...</span>
+                    </div>
+
+
+
+
                         <h1 class="text-base sm:text-xl md:text-2xl font-extrabold text-gray-800 tracking-wide leading-snug mt-1">
                             Gestão completa de reservas, ocupação e financeiro
                         </h1>
@@ -931,8 +935,9 @@
             window.location.href = 'admin-master.html';
         }
 
-        async function identificarPousada() {
+    async function identificarPousada() {
             const labelPousada = document.getElementById('nomePousadaLogada');
+            const labelPousadaCentral = document.getElementById('nomePousadaCentral');
             const labelMenu = document.getElementById('nomePousadaMenu');
             
             const { data: pousada } = await supabaseClient
@@ -942,13 +947,16 @@
                 .maybeSingle();
             
             if (pousada && pousada.nome) {
-                labelPousada.textContent = `${pousada.nome}`.toUpperCase();
-                labelMenu.textContent = pousada.nome.toUpperCase();
+                const nomeFormatado = `${pousada.nome}`.toUpperCase();
+                if (labelPousada) labelPousada.textContent = nomeFormatado;
+                if (labelPousadaCentral) labelPousadaCentral.textContent = nomeFormatado;
+                if (labelMenu) labelMenu.textContent = nomeFormatado;
                 const elModoMaster = document.getElementById('nome-pousada-modo-master');
                 if (elModoMaster) elModoMaster.innerText = pousada.nome;
             } else {
-                labelPousada.textContent = `POUSADA`;
-                labelMenu.textContent = "PAINEL POUSADA";
+                if (labelPousada) labelPousada.textContent = `POUSADA`;
+                if (labelPousadaCentral) labelPousadaCentral.textContent = `POUSADA`;
+                if (labelMenu) labelMenu.textContent = "PAINEL POUSADA";
             }
 
             if (cargoUsuarioAtual === 'dono' || temPermissao('configuracoes')) {
