@@ -212,49 +212,74 @@
                 </div>
             </div>
 
-   <!-- QUADRO OPERACIONAL DE ROTINA DIÁRIA (RECEPÇÃO E GOVERNANÇA) -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center text-sm font-bold shrink-0">
-                        <i class="fa-solid fa-person-walking-arrow-right"></i>
-                    </div>
+<!-- BANNER DE VENCIMENTO / ASSINATURA DA POUSADA (ATIVO) -->
+            <div id="banner-assinatura-dashboard" class="hidden mb-5 p-4 rounded-2xl shadow-xs flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span id="banner-assinatura-icone" class="text-2xl">⚠️</span>
                     <div>
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Saídas Hoje</span>
-                        <strong id="kpi-saidas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                        <h4 id="banner-assinatura-titulo" class="font-extrabold text-xs sm:text-sm"></h4>
+                        <p id="banner-assinatura-sub" class="text-xs mt-0.5 opacity-90"></p>
                     </div>
                 </div>
-
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold shrink-0">
-                        <i class="fa-solid fa-plane-arrival"></i>
-                    </div>
-                    <div>
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Chegadas Hoje</span>
-                        <strong id="kpi-chegadas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
-                    </div>
-                </div>
-
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">
-                        <i class="fa-solid fa-bed"></i>
-                    </div>
-                    <div>
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Ocupadas Agora</span>
-                        <strong id="kpi-ocupadas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
-                    </div>
-                </div>
-
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center text-sm font-bold shrink-0">
-                        <i class="fa-solid fa-broom"></i>
-                    </div>
-                    <div>
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Em Governança</span>
-                        <strong id="kpi-limpeza-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
-                    </div>
-                </div>
+                <a href="https://wa.me/5521964120231?text=Ol%C3%A1%2C%20gostaria%20de%20renovar%20a%20assinatura%20do%20sistema." target="_blank" class="bg-white/90 hover:bg-white text-slate-900 font-extrabold text-xs px-3.5 py-2 rounded-xl transition shadow-xs shrink-0 cursor-pointer">
+                    Renovar Agora
+                </a>
             </div>
 
+            <!-- QUADRO OPERACIONAL DE ROTINA DIÁRIA (CLICÁVEL COMO FILTRO RÁPIDO) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                <div id="card-filtro-saidas" onclick="filtrarPorCardOperacional('saidas')" title="Clique para filtrar apenas check-outs de hoje" class="bg-white hover:bg-orange-50/60 p-3.5 rounded-2xl border border-slate-200 hover:border-orange-300 shadow-2xs flex items-center justify-between gap-3 transition cursor-pointer group active:scale-98">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center text-sm font-bold shrink-0 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-person-walking-arrow-right"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Saídas Hoje</span>
+                            <strong id="kpi-saidas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                        </div>
+                    </div>
+                    <span class="text-[9px] font-bold text-slate-400 group-hover:text-orange-600 uppercase tracking-widest hidden sm:inline">Filtrar ▾</span>
+                </div>
+
+                <div id="card-filtro-chegadas" onclick="filtrarPorCardOperacional('chegadas')" title="Clique para filtrar apenas check-ins de hoje" class="bg-white hover:bg-emerald-50/60 p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-300 shadow-2xs flex items-center justify-between gap-3 transition cursor-pointer group active:scale-98">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold shrink-0 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-plane-arrival"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Chegadas Hoje</span>
+                            <strong id="kpi-chegadas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                        </div>
+                    </div>
+                    <span class="text-[9px] font-bold text-slate-400 group-hover:text-emerald-600 uppercase tracking-widest hidden sm:inline">Filtrar ▾</span>
+                </div>
+
+                <div id="card-filtro-ocupadas" onclick="filtrarPorCardOperacional('ocupadas')" title="Clique para filtrar apenas suítes ocupadas" class="bg-white hover:bg-slate-100 p-3.5 rounded-2xl border border-slate-200 hover:border-slate-400 shadow-2xs flex items-center justify-between gap-3 transition cursor-pointer group active:scale-98">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-bed"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Ocupadas Agora</span>
+                            <strong id="kpi-ocupadas-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                        </div>
+                    </div>
+                    <span class="text-[9px] font-bold text-slate-400 group-hover:text-slate-700 uppercase tracking-widest hidden sm:inline">Filtrar ▾</span>
+                </div>
+
+                <div id="card-filtro-limpeza" onclick="filtrarPorCardOperacional('limpeza')" title="Clique para filtrar apenas suítes em limpeza ou governança" class="bg-white hover:bg-pink-50/60 p-3.5 rounded-2xl border border-slate-200 hover:border-pink-300 shadow-2xs flex items-center justify-between gap-3 transition cursor-pointer group active:scale-98">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center text-sm font-bold shrink-0 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-broom"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Em Governança</span>
+                            <strong id="kpi-limpeza-hoje" class="text-base sm:text-lg font-black text-slate-900 leading-none">0</strong>
+                        </div>
+                    </div>
+                    <span class="text-[9px] font-bold text-slate-400 group-hover:text-pink-600 uppercase tracking-widest hidden sm:inline">Filtrar ▾</span>
+                </div>
+            </div>
             <!-- HUB DE NAVEGAÇÃO E FILTRO CONSOLIDADO POR SUÍTE -->
             <div id="container-filtro-suites-topo" class="mb-6 bg-white p-4 sm:p-5 rounded-2xl shadow-2xs border border-slate-200">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3.5 pb-2.5 border-b border-slate-100">
@@ -1006,8 +1031,41 @@ let usuarioIdAtual = null;
             return PALETA_SUITES[Math.abs(hash) % PALETA_SUITES.length];
         }
 let suiteFiltroDashboard = null;
-        let mostrarTodasSimultaneamente = false;
+        let mostrarTodasSimultaneamente = true;
+        let filtroCardOperacional = null; // 'saidas', 'chegadas', 'ocupadas', 'limpeza'
         let calSuiteIdAtual = null;
+
+        function filtrarPorCardOperacional(tipo) {
+            // Se clicar no mesmo card já ativo, remove o filtro e volta a exibir tudo
+            if (filtroCardOperacional === tipo) {
+                filtroCardOperacional = null;
+            } else {
+                filtroCardOperacional = tipo;
+                suiteFiltroDashboard = null; // reseta filtro individual de suíte
+            }
+
+            atualizarEstiloCardsFiltro();
+            carregarDashboard();
+        }
+
+        function atualizarEstiloCardsFiltro() {
+            const cards = {
+                saidas: { id: 'card-filtro-saidas', ring: 'ring-2 ring-orange-500 border-orange-500 bg-orange-50/70' },
+                chegadas: { id: 'card-filtro-chegadas', ring: 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/70' },
+                ocupadas: { id: 'card-filtro-ocupadas', ring: 'ring-2 ring-slate-600 border-slate-600 bg-slate-100' },
+                limpeza: { id: 'card-filtro-limpeza', ring: 'ring-2 ring-pink-500 border-pink-500 bg-pink-50/70' }
+            };
+
+            Object.entries(cards).forEach(([chave, conf]) => {
+                const el = document.getElementById(conf.id);
+                if (!el) return;
+                if (filtroCardOperacional === chave) {
+                    el.classList.add(...conf.ring.split(' '));
+                } else {
+                    el.classList.remove(...conf.ring.split(' '));
+                }
+            });
+        }
         let calSuiteNomeAtual = "";
         let calDataReferencia = new Date();
 
@@ -2190,10 +2248,35 @@ const container = document.getElementById('suites-container');
                 `;
                 return;
             }
+let suitesParaExibir = suitesGlobaisCache;
 
-            const suitesParaExibir = suiteFiltroDashboard 
-                ? suitesGlobaisCache.filter(s => s.id === suiteFiltroDashboard) 
-                : suitesGlobaisCache;
+            if (suiteFiltroDashboard) {
+                suitesParaExibir = suitesGlobaisCache.filter(s => s.id === suiteFiltroDashboard);
+            } else if (filtroCardOperacional) {
+                if (filtroCardOperacional === 'saidas') {
+                    // Suítes que têm checkout HOJE
+                    const suitesComSaidaHoje = new Set(
+                        reservasGlobaisCache
+                            .filter(r => (r.status === 'Aprovada' || r.status === 'Ocupada') && r.checkout === hojeStr)
+                            .map(r => r.suite_id)
+                    );
+                    suitesParaExibir = suitesGlobaisCache.filter(s => suitesComSaidaHoje.has(s.id));
+                } else if (filtroCardOperacional === 'chegadas') {
+                    // Suítes que têm checkin HOJE
+                    const suitesComChegadaHoje = new Set(
+                        reservasGlobaisCache
+                            .filter(r => r.status === 'Aprovada' && r.checkin === hojeStr)
+                            .map(r => r.suite_id)
+                    );
+                    suitesParaExibir = suitesGlobaisCache.filter(s => suitesComChegadaHoje.has(s.id));
+                } else if (filtroCardOperacional === 'ocupadas') {
+                    // Suítes que estão com status OCUPADA
+                    suitesParaExibir = suitesGlobaisCache.filter(s => s.status === 'Ocupada');
+                } else if (filtroCardOperacional === 'limpeza') {
+                    // Suítes em LIMPEZA ou EM LIMPEZA
+                    suitesParaExibir = suitesGlobaisCache.filter(s => s.status === 'Limpeza' || s.status === 'Em Limpeza');
+                }
+            }
 
             if (suitesParaExibir.length === 0) {
                 container.innerHTML = `
