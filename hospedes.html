@@ -612,14 +612,13 @@
             const podeVerFinanceiro = temPermissao('financeiro');
             tbody.innerHTML = '';
 
-            filtrados.forEach(r => {
-                if (r.status === 'Cadastrado') badgeStatus = 'bg-blue-50 text-blue-700 font-bold border border-blue-200';
+     filtrados.forEach(r => {
                 let badgeStatus = 'bg-gray-100 text-gray-800';
-                if (r.status === 'Aprovada') badgeStatus = 'bg-green-100 text-green-800 font-bold';
+                if (r.status === 'Cadastrado') badgeStatus = 'bg-blue-100 text-blue-800 font-extrabold border border-blue-200';
+                else if (r.status === 'Aprovada') badgeStatus = 'bg-green-100 text-green-800 font-bold';
                 else if (r.status === 'Pendente') badgeStatus = 'bg-amber-100 text-amber-800 font-bold';
                 else if (r.status === 'Finalizada') badgeStatus = 'bg-blue-100 text-blue-800 font-bold';
                 else if (r.status === 'Recusada' || r.status === 'Cancelada') badgeStatus = 'bg-red-100 text-red-800 font-bold';
-
                 const nomeSuite = mapaSuitesGlobal[r.suite_id] || 'Suíte';
 
                 let whatsAppHtml = '<span class="text-gray-400 italic text-[11px]">Sem WhatsApp</span>';
